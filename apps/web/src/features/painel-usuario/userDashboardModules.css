@@ -66,7 +66,7 @@
 .convite-preview { min-height:205px; display:flex; flex-direction:column; justify-content:center; gap:8px; margin:0 20px 18px; padding:22px; border-radius:14px; background:linear-gradient(120deg,#4055ff,#792cf5); color:#fff; }
 .convite-marca { width:max-content; transform:scale(.62); transform-origin:left center; margin:-8px 0 -2px; }
 .convite-preview .convite-marca .marca-musik__texto strong > span { background:none; color:#fff; -webkit-text-fill-color:#fff; }
-.convite-preview .convite-marca .marca-musik__texto small { color:rgba(255,255,255,.88); }
+.convite-preview .convite-marca .marca-musik__slogan { color:rgba(255,255,255,.88); }
 .convite-preview > strong { font-size:18px; }
 .convite-preview > span { font-size:14px; }
 .convite-preview > b { width:max-content; padding:8px 16px; border-radius:10px; background:rgba(255,255,255,.18); font-size:20px; letter-spacing:4px; }
