@@ -1,0 +1,128 @@
+.painel-admin {
+  min-height: 100vh;
+  color: var(--musik-ink);
+  background: #fff;
+  font-family: var(--musik-font-sans);
+}
+
+.painel-admin-corpo {
+  min-height: calc(100vh - var(--musik-panel-header-height));
+  display: grid;
+  grid-template-columns: var(--musik-panel-sidebar-width) minmax(0, 1fr);
+}
+
+.painel-admin-menu {
+  min-width: 0;
+  padding: 26px 16px;
+  border-right: 1px solid var(--musik-line);
+}
+
+.painel-admin-identidade {
+  margin: 0 0 16px;
+  padding: 10px 14px 24px;
+  border-bottom: 1px solid var(--musik-line);
+  color: var(--musik-ink);
+}
+
+.painel-admin-identidade .painel-admin-identidade-marca {
+  min-width: 0;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+.painel-admin-identidade-marca .marca-musik__simbolo { width: 30px; flex-basis: 30px; }
+.painel-admin-identidade-marca .marca-musik__texto strong { font-size: 16px; letter-spacing: -.6px; line-height: .82; }
+.painel-admin-identidade-marca .marca-musik__texto small { display: none; }
+
+.painel-admin-identidade > small { display: block; margin-top: 4px; color: var(--musik-muted); font-size: 12px; font-weight: 500; line-height: 1.2; }
+
+.painel-admin-menu nav { display: grid; }
+.painel-admin-menu .painel-admin-item { cursor: default; }
+.painel-admin-menu .ui-painel-menu-item { min-height:54px; gap:13px; padding:13px 14px; font-size:14px; }
+.painel-admin-icone-menu { width:27px; height:27px; flex:0 0 27px; }
+.painel-admin-menu .painel-admin-sair { margin-top: 20px; cursor: pointer; }
+
+.painel-admin-conteudo {
+  width: 100%;
+  max-width: var(--musik-panel-content-max);
+  margin: 0 auto;
+  padding: var(--musik-panel-content-padding);
+}
+
+.painel-admin-titulo { margin-bottom: 28px; }
+.painel-admin-titulo h1 { margin: 0 0 8px; letter-spacing: -1px; line-height: normal; }
+.painel-admin-titulo p { margin: 0; line-height: normal; }
+
+.painel-admin-indicadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.painel-admin-indicador {
+  min-width: 0;
+  min-height: 116px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid var(--musik-line);
+  border-radius: 16px;
+}
+
+.painel-admin-indicador-icone {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  color: var(--musik-icon);
+  background: #f0ebff;
+  font-size: 19px;
+}
+
+.painel-admin-indicador div { min-width: 0; }
+.painel-admin-indicador small { display: block; margin-bottom: 7px; color: var(--musik-muted); font-size: 12px; line-height: normal; }
+.painel-admin-indicador strong { color: var(--musik-ink); font-size: 23px; line-height: 1.1; font-weight: 800; }
+.painel-admin-nota { margin: 22px 0 0; color: var(--musik-muted); font-size: 14px; }
+
+@media (max-width: 800px) {
+  .painel-admin-corpo { grid-template-columns: minmax(0, 1fr); }
+  .painel-admin-menu {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--musik-line);
+    scrollbar-width: thin;
+  }
+  .painel-admin-identidade { display: none; }
+  .painel-admin-menu nav { display: flex; flex-wrap: nowrap; gap: 4px; }
+  .painel-admin-menu nav .ui-painel-menu-item,
+  .painel-admin-menu .painel-admin-sair {
+    width: auto;
+    min-height: 54px;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 10px 13px;
+    white-space: nowrap;
+  }
+  .painel-admin-menu .painel-admin-sair { margin-top: 0; }
+  .painel-admin-menu .painel-admin-icone-menu { width:24px; height:24px; flex-basis:24px; }
+  .painel-admin-conteudo { padding: 24px 16px; }
+  .painel-admin-titulo h1 { font-size: 30px; }
+  .painel-admin-indicadores { grid-template-columns: 1fr; }
+  .painel-admin-indicador { min-height: 100px; padding: 14px; gap: 10px; }
+  .painel-admin-indicador-icone { width: 36px; height: 36px; flex-basis: 36px; }
+  .painel-admin-indicador small { font-size: 13px; }
+  .painel-admin-indicador strong { font-size: 24px; }
+}
+
+@media (max-width: 600px) {
+  .painel-admin-menu { display: none; }
+  .painel-admin-conteudo { padding: 24px 16px 40px; }
+}

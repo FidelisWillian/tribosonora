@@ -1,0 +1,52 @@
+.anuncios-pagina { max-width: 1136px; padding-top: 42px; }
+.anuncios-cabecalho { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:36px; }
+.anuncios-cabecalho h1 { margin:0 0 8px; color:var(--musik-ink); font-size:29px; line-height:1.1; letter-spacing:-1.1px; }
+.anuncios-cabecalho p { margin:0; color:var(--musik-muted); font-size:14px; line-height:1.5; }
+.anuncios-criar { width:216px; min-height:44px; flex:0 0 auto; padding:12px 20px; font-size:15px; font-weight:400; }
+.anuncios-criar span { margin-right:5px; }
+.anuncios-lista { overflow:visible; border:1px solid var(--musik-line); border-radius:15px; background:#fff; }
+.anuncios-lista-cabecalho { padding:22px 24px 0; }
+.anuncios-lista-cabecalho h2 { margin:0 0 18px; color:var(--musik-ink); font-size:18px; line-height:1.3; }
+.anuncios-abas { display:flex; gap:28px; overflow-x:auto; border-bottom:1px solid var(--musik-line); }
+.anuncios-abas button { flex:0 0 auto; padding:0 4px 14px; border:0; border-bottom:3px solid transparent; background:transparent; color:var(--musik-muted); font:inherit; font-size:16px; white-space:nowrap; cursor:pointer; }
+.anuncios-abas button.ativa { border-bottom-color:#7044ff; color:#6840f5; font-weight:650; }
+.anuncios-item { min-height:82px; display:grid; grid-template-columns:minmax(0,1fr) 105px 88px 42px; align-items:center; gap:18px; padding:16px 22px; border-bottom:1px solid #eff0f6; }
+.anuncios-item:last-child { border-bottom:0; }
+.anuncios-item-titulo { min-width:0; color:var(--musik-ink); font-size:18px; line-height:1.35; overflow-wrap:anywhere; }
+.anuncios-item-situacao { display:flex; flex-direction:column; gap:2px; color:var(--musik-muted); font-size:16px; line-height:1.3; }
+.anuncios-item-situacao strong { color:#008451; font-size:17px; font-weight:700; }
+.anuncios-item-situacao strong.encerrado { color:#b42318; }
+.anuncios-item-acoes { display:contents; }
+.anuncios-editar,.anuncios-publicar { width:100%; min-width:0; min-height:38px; padding:10px 12px; border:1px solid #d9d2ff; border-radius:10px; background:#fff; color:#5936ed; font:inherit; font-size:15px; cursor:pointer; }
+.anuncios-publicar { border-color:#6840f5; background:#6840f5; color:#fff; }
+.anuncios-mais-wrap { position:relative; }
+.anuncios-mais { width:42px; height:42px; display:inline-flex; align-items:center; justify-content:center; padding:0 4px 5px; border:1px solid var(--musik-line); border-radius:10px; background:#fff; color:var(--musik-ink); font:inherit; font-size:18px; letter-spacing:1px; cursor:pointer; }
+.anuncios-menu { position:absolute; z-index:3; right:0; bottom:calc(100% + 6px); width:180px; padding:5px; border:1px solid var(--musik-line); border-radius:11px; background:#fff; box-shadow:0 12px 28px rgba(25,30,55,.14); }
+.anuncios-menu button { width:100%; min-height:40px; padding:9px 11px; border:0; border-radius:8px; background:#fff; color:#b42318; font:inherit; font-size:14px; text-align:left; cursor:pointer; }
+.anuncios-menu button:hover { background:#fff2f0; }
+.anuncios-vazio { margin:0; padding:22px; color:var(--musik-muted); font-size:15px; }
+.anuncios-feedback { min-height:24px; margin:10px 0 0; color:var(--musik-muted); font-size:14px; }
+@media(max-width:800px) {
+  .anuncios-pagina { padding-top:28px; }
+  .anuncios-cabecalho { flex-direction:column; margin-bottom:24px; }
+  .anuncios-cabecalho h1 { font-size:30px; }
+  .anuncios-cabecalho p { font-size:16px; }
+  .anuncios-criar { width:100%; }
+  .anuncios-lista-cabecalho { padding:18px 16px 0; }
+  .anuncios-abas { gap:18px; }
+  .anuncios-item { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; gap:8px 12px; padding:14px 14px; }
+  .anuncios-item-acoes { display:flex; align-items:center; justify-content:flex-end; gap:10px; grid-column:2; grid-row:2; }
+  .anuncios-item-titulo { grid-column:1/-1; grid-row:1; font-size:16px; }
+  .anuncios-item-situacao { grid-column:1; grid-row:2; font-size:13px; }
+  .anuncios-item-situacao strong { font-size:14px; }
+  .anuncios-item-acoes { grid-column:2; grid-row:2; }
+}
+@media(max-width:420px) {
+  .anuncios-pagina { padding-right:12px; padding-left:12px; }
+  .anuncios-abas { gap:14px; }
+  .anuncios-abas button { font-size:13px; }
+  .anuncios-item { padding:13px 11px; }
+  .anuncios-item-acoes { gap:7px; }
+  .anuncios-editar,.anuncios-publicar { min-width:66px; padding:7px 9px; font-size:13px; }
+  .anuncios-mais { width:36px; height:36px; }
+}

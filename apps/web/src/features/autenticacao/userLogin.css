@@ -1,0 +1,15 @@
+.modo-entrar { display:grid;gap:0; }
+.cartao-login { width:min(100%,520px);padding:30px;border-radius:22px; }
+.cartao-login h2 { margin:4px 0 8px;font-size:22px;letter-spacing:-.7px;line-height:1.2; }
+.modo-entrar > .texto-login { margin:0 0 24px;color:var(--musik-muted);font-size:16px;line-height:1.5; }
+.formulario-login { display:grid;gap:8px; }
+.formulario-login label { display:block;margin:0;color:var(--musik-ink);font-size:16px;font-weight:650;line-height:1.25; }
+.formulario-login .ui-controle { min-height:46px; }
+.formulario-login .botao-criar-conta { min-height:46px;margin-top:8px;padding:12px 16px;font-size:16px;font-weight:400; }
+.cartao-login .nota-login { margin:10px 0 0;color:#858ca0;font-size:14px;line-height:1.35;text-align:center; }
+.cartao-login .linha-alternar-acesso { margin-top:18px;color:var(--musik-muted);font-size:14px;line-height:1.4;text-align:center; }
+.cartao-login .botao-link { font-size:inherit; }
+@media(max-width:600px) {
+  .cartao-login { width:min(100%,440px);max-width:440px;max-height:90vh;padding:24px 19px;border-radius:22px; }
+  .cartao-login h2 { font-size:24px; }
+}

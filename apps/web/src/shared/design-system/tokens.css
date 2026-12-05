@@ -1,0 +1,67 @@
+:root {
+  /* Identidade visual alinhada a docs/Mockup/TriboSonora_V8_29.html. */
+  --musik-ink: #10152e;
+  --musik-muted: #66708a;
+  --musik-blue: #315bff;
+  --musik-violet: #7d27f5;
+  --musik-mark: #4f45ef;
+  --musik-brand-text: #4e42e8;
+  --musik-link: #6545ef;
+  --musik-active: #5435ed;
+  --musik-icon: #7047f5;
+  --musik-focus: #7650ff;
+  --musik-control-text: #20263d;
+  --musik-line: #e8eaf2;
+  --musik-field-line: #edf0f7;
+  --musik-input-line: #dfe2ed;
+  --musik-brand-border: #c9c4ff;
+  --musik-lavender: #f0edff;
+  --musik-soft: #f5f6ff;
+  --musik-error: #c9364a;
+  --musik-error-soft: #fff0f2;
+  --musik-success: #21805c;
+  --musik-success-soft: #eaf7f0;
+  --musik-warning: #a75b00;
+  --musik-warning-soft: #fff5e6;
+  --musik-info: #315bff;
+  --musik-info-soft: #eff3ff;
+  --musik-panel-start: #f6f7ff;
+  --musik-panel-middle: #eef0ff;
+
+  --musik-gradient-brand: linear-gradient(100deg, #3a57ff, #7825ed);
+  --musik-gradient-action: linear-gradient(110deg, var(--musik-blue), var(--musik-violet));
+  --musik-gradient-panel: linear-gradient(135deg, var(--musik-panel-start), var(--musik-panel-middle) 65%, #f9f9ff);
+
+  /* Família definida pela referência, com fallback para ambientes sem Inter instalado. */
+  --musik-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --musik-font-xs: 12px;
+  --musik-font-sm: 16px;
+  --musik-font-base: 16px;
+  --musik-font-lg: 18px;
+
+  --musik-radius-control: 10px;
+  --musik-radius-card: 16px;
+  --musik-radius-panel: 19px;
+  --musik-radius-pill: 999px;
+  --musik-control-padding: 12px 13px;
+  --musik-focus-ring: 0 0 0 3px rgba(104, 69, 245, .10);
+  --musik-shadow-card: 0 12px 32px rgba(30, 38, 80, .07);
+
+  /* Base comum para a estrutura dos painéis de usuário e administração. */
+  --musik-panel-header-height: 82px;
+  --musik-panel-sidebar-width: 220px;
+  --musik-panel-content-max: 1250px;
+  --musik-panel-content-padding: 42px clamp(20px, 4vw, 56px);
+  --musik-panel-menu-item-gap: 13px;
+  --musik-panel-menu-item-padding: 13px 14px;
+  --musik-panel-menu-item-radius: 12px;
+  --musik-panel-menu-font-size: 14px;
+  --musik-panel-menu-color: #46506a;
+  --musik-panel-icon-size: 24px;
+  --musik-panel-card-radius: 14px;
+  --musik-panel-stat-icon-size: 40px;
+  --musik-panel-title-size: 29px;
+  --musik-panel-title-weight: 700;
+  --musik-panel-title-tracking: -1.1px;
+  --musik-panel-subtitle-size: 14px;
+}

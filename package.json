@@ -1,0 +1,13 @@
+{
+  "name": "musik",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["apps/web", "apps/api"],
+  "scripts": {
+    "dev": "npm run dev --workspace @musik/web",
+    "dev:api": "npm run dev --workspace @musik/api",
+    "build": "npm run build --workspace @musik/api && npm run build --workspace @musik/web",
+    "preview": "npm run preview --workspace @musik/web"
+  }
+}
