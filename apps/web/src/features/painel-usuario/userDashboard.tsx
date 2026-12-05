@@ -136,7 +136,7 @@ export function PainelUsuario({ usuario, telaInicial = "painel", aoAbrirTela, ao
             <div className="painel-resumo-conta">
               <div className="painel-campo-resumo"><span>Nome completo</span><strong>{usuarioAtual.nomeCompleto}</strong></div>
               <div className="painel-campo-resumo"><span>Nome de usuário</span><strong>@{usuarioAtual.nomeUsuario}</strong></div>
-              <div className="painel-campo-resumo painel-codigo"><span>Seu código de cadastro</span><strong>{usuarioAtual.codigoUsuario}</strong></div>
+              <div className="painel-campo-resumo painel-codigo"><span>Seu código de cadastro</span><strong id="dashboard-invite-code" className="dashboard-invite-code">{usuarioAtual.codigoUsuario}</strong></div>
               <Botao variante="contorno" className="painel-editar-perfil" onClick={() => aoAbrirTela("perfil")}>Editar perfil</Botao>
             </div>
 
