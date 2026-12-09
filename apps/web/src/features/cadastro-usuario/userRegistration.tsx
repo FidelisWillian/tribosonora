@@ -263,7 +263,7 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
             <Campo className="campo-cadastro" htmlFor="confirmar-senha" rotulo="Confirmar senha">
               <input className="ui-controle" id="confirmar-senha" name="confirmarSenha" autoComplete="new-password" type="password" placeholder="Repita a senha" minLength={8} required />
             </Campo>
-            <Campo className="campo-cadastro" htmlFor="codigo-convite" rotulo={<>Código de convite <span>(opcional)</span></>}>
+            <Campo className="campo-cadastro campo-cadastro-largura-total" htmlFor="codigo-convite" rotulo={<>Código de convite <span>(opcional)</span></>}>
               <input
                 className="ui-controle"
                 id="codigo-convite"
