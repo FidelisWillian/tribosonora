@@ -3,13 +3,19 @@ import { randomInt } from "node:crypto";
 import { hash } from "bcryptjs";
 import { BancoDados } from "../../database/databaseConnection";
 import { CadastroUsuarioDto } from "./dto/userRegistrationDto";
+import { ClavesServico } from "../claves/clavesService";
+import { IndicacoesServico } from "../indicacoes/indicationsService";
 
 type MunicipioIbge = { id: number; nome: string };
 type CidadeIbge = { codigoIbge: string; nomeCidade: string };
 
 @Injectable()
 export class CadastroUsuarioServico {
-  constructor(@Inject(BancoDados) private readonly banco: BancoDados) {}
+  constructor(
+    @Inject(BancoDados) private readonly banco: BancoDados,
+    @Inject(ClavesServico) private readonly claves: ClavesServico,
+    @Inject(IndicacoesServico) private readonly indicacoes: IndicacoesServico
+  ) {}
 
   async listarUfs(): Promise<{ siglaUf: string; nomeUf: string }[]> {
     const resultado = await this.banco.consultar<{ siglaUf: string; nomeUf: string }>(
@@ -78,13 +84,23 @@ export class CadastroUsuarioServico {
           "INSERT INTO public.usuarios (nome_completo, nome_usuario, email, telefone, senha_hash, email_confirmado, codigo_usuario, id_cidade, id_avatar) VALUES ($1,$2,$3,$4,$5,false,$6,$7,$8) RETURNING id_usuario AS \"idUsuario\", codigo_usuario AS \"codigoUsuario\", email_confirmado AS \"emailConfirmado\"",
           [dados.nomeCompleto.trim(), nomeUsuario, email, dados.telefone?.trim() || null, senhaHash, this.gerarCodigoUsuario(), cidade.rows[0].id_cidade, avatar.rows[0].id_avatar]
         );
+        const idNovoUsuario = novo.rows[0].idUsuario;
+        await this.claves.criarCarteira(conexao, idNovoUsuario);
+        await this.indicacoes.processarCadastro(conexao, idNovoUsuario, dados.codigoConvite);
         await conexao.query("COMMIT");
-        return { ...novo.rows[0], mensagem: "Cadastro criado. O e-mail ainda precisa ser confirmado." };
+        const mensagem = dados.codigoConvite?.trim()
+          ? "Cadastro criado. O indicador recebeu 50 Claves."
+          : "Cadastro criado. O e-mail ainda precisa ser confirmado.";
+        return { ...novo.rows[0], mensagem };
       } catch (erro) {
         await conexao.query("ROLLBACK");
         if ((erro as { code?: string }).code === "23505") {
-          if (tentativa === 4) throw new ConflictException("E-mail, nome de usuário ou código de usuário já cadastrado.");
-          continue;
+          const constraint = (erro as { constraint?: string }).constraint;
+          if (constraint === "usuarios_codigo_usuario_uq") {
+            if (tentativa === 4) throw new ConflictException("Não foi possível gerar um código de usuário exclusivo.");
+            continue;
+          }
+          throw new ConflictException("E-mail, nome de usuário ou código já cadastrado.");
         }
         throw erro;
       } finally {

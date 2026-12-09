@@ -1,69 +1,120 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Botao } from "../../shared/design-system";
+import { encerrarMeuAnuncio, listarMeusAnuncios, publicarMeuAnuncio, renovarMeuAnuncio, type AnuncioApi, type StatusAnuncio } from "./advertisementApiService";
 import "./userAds.css";
 
-type EstadoAnuncio = "Ativos" | "Encerrados" | "Rascunhos";
-type AnuncioDemonstrativo = { id: number; titulo: string; estado: EstadoAnuncio; diasRestantes?: number };
-
-const anunciosIniciais: AnuncioDemonstrativo[] = [
-  { id: 1, titulo: "Guitarra elétrica usada", estado: "Ativos", diasRestantes: 42 },
-  { id: 2, titulo: "Show da Banda Horizonte", estado: "Ativos", diasRestantes: 18 },
-  { id: 3, titulo: "Aulas de guitarra", estado: "Ativos", diasRestantes: 30 },
-  { id: 4, titulo: "Pedal de guitarra usado", estado: "Encerrados" },
-  { id: 5, titulo: "Projeto acústico autoral", estado: "Rascunhos" }
+type AbaAnuncio = Exclude<StatusAnuncio, "CANCELADO">;
+type Propriedades = { token: string; abaInicial?: AbaAnuncio; aoCriarAnuncio: () => void; aoEditarAnuncio: (id: string, aba: AbaAnuncio) => void };
+const abasAnuncios: { status: AbaAnuncio; rotulo: string }[] = [
+  { status: "ATIVO", rotulo: "Ativos" },
+  { status: "ENCERRADO", rotulo: "Encerrados" },
+  { status: "RASCUNHO", rotulo: "Rascunhos" }
 ];
 
-const abasAnuncios: EstadoAnuncio[] = ["Ativos", "Encerrados", "Rascunhos"];
+function rotuloStatus(status: StatusAnuncio): string {
+  return abasAnuncios.find((aba) => aba.status === status)?.rotulo ?? "Cancelados";
+}
 
-export function AnunciosUsuario() {
-  const [anuncios, definirAnuncios] = useState(anunciosIniciais);
-  const [abaAtual, definirAbaAtual] = useState<EstadoAnuncio>("Ativos");
-  const [menuAberto, definirMenuAberto] = useState<number | null>(null);
+export function AnunciosUsuario({ token, abaInicial, aoCriarAnuncio, aoEditarAnuncio }: Propriedades) {
+  const [anuncios, definirAnuncios] = useState<AnuncioApi[]>([]);
+  const [abaAtual, definirAbaAtual] = useState<AbaAnuncio>(abaInicial ?? "ATIVO");
+  const [menuAberto, definirMenuAberto] = useState<string | null>(null);
   const [aviso, definirAviso] = useState("");
-  const quantidade = (estado: EstadoAnuncio) => anuncios.filter((anuncio) => anuncio.estado === estado).length;
+  const [carregando, definirCarregando] = useState(true);
+  const [acaoEmCurso, definirAcaoEmCurso] = useState<string | null>(null);
 
-  function alterarEstado(anuncio: AnuncioDemonstrativo, estado: EstadoAnuncio) {
-    definirAnuncios((atuais) => atuais.map((item) => item.id === anuncio.id
-      ? { ...item, estado, diasRestantes: estado === "Ativos" ? 180 : undefined }
-      : item));
-    definirMenuAberto(null);
-    definirAbaAtual(estado);
-    definirAviso(estado === "Ativos" ? "Anúncio renovado nesta demonstração." : "Anúncio movido para Encerrados nesta demonstração.");
+  useEffect(() => {
+    const controle = new AbortController();
+    definirCarregando(true);
+    listarMeusAnuncios(token, controle.signal)
+      .then((resposta) => definirAnuncios(resposta.anuncios))
+      .catch((erro: Error) => { if (erro.name !== "AbortError") definirAviso(erro.message); })
+      .finally(() => { if (!controle.signal.aborted) definirCarregando(false); });
+    return () => controle.abort();
+  }, [token]);
+
+  const quantidade = (status: StatusAnuncio) => anuncios.filter((anuncio) => anuncio.status === status).length;
+  const anunciosVisiveis = anuncios.filter((anuncio) => anuncio.status === abaAtual);
+
+  async function publicar(anuncio: AnuncioApi) {
+    definirAviso("");
+    definirAcaoEmCurso(anuncio.id);
+    try {
+      const atualizado = await publicarMeuAnuncio(token, anuncio.id);
+      definirAnuncios((atuais) => atuais.map((item) => item.id === atualizado.id ? atualizado : item));
+      definirAbaAtual("ATIVO");
+      definirAviso("Anúncio publicado.");
+    } catch (erro) {
+      definirAviso(erro instanceof Error ? erro.message : "Não foi possível publicar o anúncio.");
+    } finally {
+      definirAcaoEmCurso(null);
+    }
   }
 
-  const anunciosVisiveis = anuncios.filter((anuncio) => anuncio.estado === abaAtual);
+  async function encerrar(anuncio: AnuncioApi) {
+    definirAviso("");
+    definirAcaoEmCurso(anuncio.id);
+    try {
+      const atualizado = await encerrarMeuAnuncio(token, anuncio.id);
+      definirAnuncios((atuais) => atuais.map((item) => item.id === atualizado.id ? atualizado : item));
+      definirAbaAtual("ENCERRADO");
+      definirMenuAberto(null);
+      definirAviso("Anúncio encerrado.");
+    } catch (erro) {
+      definirAviso(erro instanceof Error ? erro.message : "Não foi possível encerrar o anúncio.");
+    } finally {
+      definirAcaoEmCurso(null);
+    }
+  }
+
+  async function renovar(anuncio: AnuncioApi) {
+    definirAviso("");
+    definirAcaoEmCurso(anuncio.id);
+    try {
+      const novo = await renovarMeuAnuncio(token, anuncio.id);
+      definirAnuncios((atuais) => [...atuais.map((item) => item.id === anuncio.id ? { ...item, renovadoParaId: novo.id } : item), novo]);
+      definirAbaAtual("ATIVO");
+      definirAviso("Anúncio renovado e publicado.");
+    } catch (erro) {
+      definirAviso(erro instanceof Error ? erro.message : "Não foi possível renovar o anúncio.");
+    } finally {
+      definirAcaoEmCurso(null);
+    }
+  }
 
   return <section className="painel-pagina anuncios-pagina" aria-labelledby="anuncios-titulo">
     <header className="anuncios-cabecalho">
       <div><h1 id="anuncios-titulo">Anúncios</h1><p>Gerencie, edite e acompanhe seus anúncios no Musik.</p></div>
-      <Botao variante="primario" className="anuncios-criar" onClick={() => definirAviso("O formulário de criação de anúncios será conectado na próxima etapa.")}><span aria-hidden="true">＋</span> Criar novo anúncio</Botao>
+      <Botao variante="primario" className="anuncios-criar" onClick={aoCriarAnuncio}><span aria-hidden="true">＋</span> Criar novo anúncio</Botao>
     </header>
 
     <section className="anuncios-lista" aria-labelledby="anuncios-lista-titulo">
       <div className="anuncios-lista-cabecalho">
         <h2 id="anuncios-lista-titulo">Todos os anúncios</h2>
         <div className="anuncios-abas" role="tablist" aria-label="Situação dos anúncios">
-          {abasAnuncios.map((aba) => <button key={aba} type="button" role="tab" aria-selected={abaAtual === aba} className={abaAtual === aba ? "ativa" : ""} onClick={() => { definirAbaAtual(aba); definirMenuAberto(null); definirAviso(""); }}>
-            {aba} ({quantidade(aba)})
+          {abasAnuncios.map((aba) => <button key={aba.status} type="button" role="tab" aria-selected={abaAtual === aba.status} className={abaAtual === aba.status ? "ativa" : ""} onClick={() => { definirAbaAtual(aba.status); definirMenuAberto(null); definirAviso(""); }}>
+            {aba.rotulo} ({quantidade(aba.status)})
           </button>)}
         </div>
       </div>
 
-      <div className="anuncios-itens" role="tabpanel" aria-label={abaAtual}>
-        {anunciosVisiveis.length ? anunciosVisiveis.map((anuncio) => <article className="anuncios-item" key={anuncio.id}>
-          <strong className="anuncios-item-titulo">{anuncio.titulo}</strong>
-          <div className="anuncios-item-situacao">{abaAtual === "Ativos" ? <>Vence em:<strong>{anuncio.diasRestantes} dias</strong></> : abaAtual === "Encerrados" ? <>Situação:<strong className="encerrado">Encerrado</strong></> : <>Situação:<strong>Rascunho</strong></>}</div>
-          <div className="anuncios-item-acoes">
-            <button type="button" className="anuncios-editar" onClick={() => definirAviso("A edição do anúncio será conectada na próxima etapa.")}>Editar</button>
-            {abaAtual === "Rascunhos" && <button type="button" className="anuncios-publicar" onClick={() => alterarEstado(anuncio, "Ativos")}>Publicar</button>}
-            {abaAtual !== "Rascunhos" && <div className="anuncios-mais-wrap">
-              <button type="button" className="anuncios-mais" aria-label={`Mais opções para ${anuncio.titulo}`} aria-haspopup="menu" aria-expanded={menuAberto === anuncio.id} onClick={() => definirMenuAberto(menuAberto === anuncio.id ? null : anuncio.id)}>•••</button>
-              {menuAberto === anuncio.id && <div className="anuncios-menu" role="menu">
-                <button type="button" role="menuitem" onClick={() => alterarEstado(anuncio, abaAtual === "Ativos" ? "Encerrados" : "Ativos")}>{abaAtual === "Ativos" ? "Encerrar anúncio" : "Renovar anúncio"}</button>
+      <div className="anuncios-itens" role="tabpanel" aria-label={rotuloStatus(abaAtual)}>
+        {carregando ? <p className="anuncios-vazio">Carregando seus anúncios...</p> : anunciosVisiveis.length ? anunciosVisiveis.map((anuncio) => {
+          const diasRestantes = anuncio.expiraEm ? Math.max(0, Math.ceil((Date.parse(anuncio.expiraEm) - Date.now()) / 86400000)) : null;
+          return <article className="anuncios-item" key={anuncio.id}>
+            <strong className="anuncios-item-titulo">{anuncio.titulo}</strong>
+            <div className="anuncios-item-situacao">{abaAtual === "ATIVO" ? <>Vence em:<strong>{diasRestantes} dias</strong></> : abaAtual === "ENCERRADO" ? <>Situação:<strong className="encerrado">Encerrado</strong></> : <>Situação:<strong>Rascunho</strong></>}</div>
+            <div className="anuncios-item-acoes">
+              <button type="button" className="anuncios-editar" onClick={() => aoEditarAnuncio(anuncio.id, abaAtual)}>Editar</button>
+              {abaAtual === "RASCUNHO" && <button type="button" className="anuncios-publicar" disabled={acaoEmCurso === anuncio.id} onClick={() => void publicar(anuncio)}>{acaoEmCurso === anuncio.id ? "Publicando..." : "Publicar"}</button>}
+              {abaAtual === "ENCERRADO" && (anuncio.renovadoParaId ? <strong className="encerrado">Renovado</strong> : <button type="button" className="anuncios-publicar" disabled={acaoEmCurso === anuncio.id} onClick={() => void renovar(anuncio)}>{acaoEmCurso === anuncio.id ? "Renovando..." : "Renovar anúncio"}</button>)}
+              {abaAtual === "ATIVO" && <div className="anuncios-mais-wrap">
+                <button type="button" className="anuncios-mais" aria-label={`Mais opções para ${anuncio.titulo}`} aria-haspopup="menu" aria-expanded={menuAberto === anuncio.id} onClick={() => definirMenuAberto(menuAberto === anuncio.id ? null : anuncio.id)}>•••</button>
+                {menuAberto === anuncio.id && <div className="anuncios-menu" role="menu"><button type="button" role="menuitem" disabled={acaoEmCurso === anuncio.id} onClick={() => void encerrar(anuncio)}>{acaoEmCurso === anuncio.id ? "Encerrando..." : "Encerrar anúncio"}</button></div>}
               </div>}
-            </div>}
-          </div>
-        </article>) : <p className="anuncios-vazio">Você ainda não tem anúncios {abaAtual.toLocaleLowerCase("pt-BR")}.</p>}
+            </div>
+          </article>;
+        }) : <p className="anuncios-vazio">Você ainda não tem anúncios {rotuloStatus(abaAtual).toLocaleLowerCase("pt-BR")}.</p>}
       </div>
     </section>
     <p className="anuncios-feedback" role="status" aria-live="polite">{aviso}</p>

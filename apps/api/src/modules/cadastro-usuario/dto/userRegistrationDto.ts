@@ -35,6 +35,12 @@ export class CadastroUsuarioDto {
   @IsString()
   @MaxLength(40)
   codigoAvatar!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(6)
+  @Matches(/^[A-Za-z]{3}[0-9]{3}$/)
+  codigoConvite?: string;
 }
 
 

@@ -2,10 +2,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import { CartaoAutenticacao } from "../autenticacao/authenticationCard";
 import { avataresMusicais } from "../../shared/catalogs/musicalAvatars";
 import { cadastrarUsuario, listarCidadesCadastradas, listarCidadesDoIbge, listarEstadosDisponiveis, type CidadeDisponivel, type EstadoDisponivel } from "./userRegistrationService";
-import { Botao, Campo } from "../../shared/design-system";
+import { Botao, Campo, PopupNotificacao, type VariantePopupNotificacao } from "../../shared/design-system";
 import "./userRegistration.css";
 
 type PropriedadesCadastro = { aoFechar: () => void; aoEntrar: () => void };
+type NotificacaoCadastro = { variante: VariantePopupNotificacao; titulo: string; mensagem: string };
 
 export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
   const [avatarEscolhido, definirAvatarEscolhido] = useState("onda-sonora");
@@ -22,8 +23,8 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
   const [estadoEscolhido, definirEstadoEscolhido] = useState("");
   const [cidadeEscolhida, definirCidadeEscolhida] = useState("");
   const [avisoLocalizacao, definirAvisoLocalizacao] = useState("");
-  const [codigoConvite, definirCodigoConvite] = useState("");
-  const [avisoDemonstrativo, definirAvisoDemonstrativo] = useState("");
+  const [codigoConvite, definirCodigoConvite] = useState(() => new URLSearchParams(window.location.search).get("convite")?.trim().toLocaleUpperCase("pt-BR").slice(0, 6) ?? "");
+  const [notificacao, definirNotificacao] = useState<NotificacaoCadastro | null>(null);
 
   useEffect(() => {
     listarEstadosDisponiveis()
@@ -110,7 +111,7 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
 
     definirEnviandoCadastro(true);
     definirAvisoLocalizacao("");
-    definirAvisoDemonstrativo("");
+    definirNotificacao(null);
     try {
       const retorno = await cadastrarUsuario({
         nomeCompleto: String(dados.get("nomeCompleto") ?? ""),
@@ -121,15 +122,16 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
         confirmarSenha: String(dados.get("confirmarSenha") ?? ""),
         siglaUf: estadoEscolhido,
         codigoIbgeCidade: cidadeEscolhida,
-        codigoAvatar: avatarEscolhido
+        codigoAvatar: avatarEscolhido,
+        codigoConvite: codigoConvite.trim() || undefined
       });
-      definirAvisoDemonstrativo(retorno.mensagem ?? "Cadastro criado com sucesso.");
+      definirNotificacao({ variante: "sucesso", titulo: "Cadastro realizado", mensagem: retorno.mensagem ?? "Cadastro criado com sucesso." });
       formulario.reset();
       selecionarEstado("");
       definirCidadeAlternativaAberta(false);
       definirCidadeIncluidaIbge(null);
     } catch (erro) {
-      definirAvisoLocalizacao(erro instanceof Error ? erro.message : "Erro ao comunicar com o servidor da Tribo Sonora.");
+      definirNotificacao({ variante: "erro", titulo: "Não foi possível criar a conta", mensagem: erro instanceof Error ? erro.message : "Erro ao comunicar com o servidor da Tribo Sonora." });
     } finally {
       definirEnviandoCadastro(false);
     }
@@ -283,7 +285,7 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
           Já tem conta?{" "}
           <button className="botao-link" type="button" onClick={aoEntrar}>Entrar</button>
         </div>
-        {avisoDemonstrativo && <p className="aviso-demonstrativo" role="status">{avisoDemonstrativo}</p>}
+        {notificacao && <PopupNotificacao variante={notificacao.variante} titulo={notificacao.titulo} mensagem={notificacao.mensagem} textoBotao={notificacao.variante === "sucesso" ? "Ir para o login" : "Fechar"} aoFechar={() => definirNotificacao(null)} aoAcao={notificacao.variante === "sucesso" ? () => { definirNotificacao(null); aoEntrar(); } : undefined} />}
       </>
     </CartaoAutenticacao>
   );
