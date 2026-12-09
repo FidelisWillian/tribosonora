@@ -30,7 +30,7 @@ export function LoginUsuario({ aoFechar, aoCriarConta, aoAutenticar }: Proprieda
       const usuario = await autenticarUsuario(email, senha);
       aoAutenticar(usuario);
     } catch (erro) {
-      definirAvisoLogin(erro instanceof Error ? erro.message : "Não foi possível comunicar com o servidor Musik.");
+      definirAvisoLogin(erro instanceof Error ? erro.message : "Não foi possível comunicar com o servidor da Tribo Sonora.");
       definirContaDesativada(erro instanceof ErroAutenticacao && erro.codigoErro === "CONTA_DESATIVADA");
     } finally {
       definirEnviando(false);

@@ -16,6 +16,7 @@
 .marca-autenticacao { display:inline-flex; min-width:0; align-items:center; gap:6px; margin:4px 0 24px; }
 .marca-autenticacao .marca-musik__simbolo { width:36px; flex-basis:36px; }
 .marca-autenticacao .marca-musik__texto strong { font-size:20px; letter-spacing:-.8px; line-height:.82; }
+.marca-autenticacao .marca-musik__assinatura { justify-content:center; gap:5px; }
 .marca-autenticacao .marca-musik__texto small { display:none; }
 .botao-fechar {
   position:absolute;top:8px;right:10px;width:32px;height:32px;border:0;padding:0;

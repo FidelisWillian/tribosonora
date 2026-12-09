@@ -41,10 +41,21 @@
 }
 .botao-detalhes-cidade {
   display: flex; width: 100%; align-items: center; justify-content: flex-start; gap: 7px;
-  border: 0; padding: 2px 0; background: transparent; color: #6845f2;
+  border: 0; padding: 2px 4px 2px 0; background: transparent; color: #6845f2;
   font-size: 16px; font-weight: 700; text-align: left;
 }
-.botao-detalhes-cidade > span { font-size: 20px; line-height: 1; }
+.botao-detalhes-cidade::after {
+  content: "";
+  box-sizing: border-box;
+  flex: 0 0 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.botao-detalhes-cidade[aria-expanded="true"]::after {
+  transform: translateY(2px) rotate(225deg);
+}
 .painel-cidade {
   display: grid; min-width: 0; gap: 10px; margin-top: 3px;
   border-radius: 12px; padding: 14px; background: #f8f7ff;

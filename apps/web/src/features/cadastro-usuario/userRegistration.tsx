@@ -129,7 +129,7 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
       definirCidadeAlternativaAberta(false);
       definirCidadeIncluidaIbge(null);
     } catch (erro) {
-      definirAvisoLocalizacao(erro instanceof Error ? erro.message : "Erro ao comunicar com o servidor Musik.");
+      definirAvisoLocalizacao(erro instanceof Error ? erro.message : "Erro ao comunicar com o servidor da Tribo Sonora.");
     } finally {
       definirEnviandoCadastro(false);
     }
@@ -139,7 +139,7 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
     <CartaoAutenticacao classe="cartao-cadastro" tituloId="titulo-cadastro" aoFechar={aoFechar}>
       <>
         <h2 id="titulo-cadastro">Criar sua conta</h2>
-        <p className="texto-introdutorio">Cadastre seus dados e informe sua cidade para fazer parte do Musik.</p>
+        <p className="texto-introdutorio">Cadastre seus dados e informe sua cidade para fazer parte da Tribo Sonora.</p>
         <form onSubmit={enviarCadastro}>
           <div className="campos-cadastro">
             <Campo className="campo-cadastro" htmlFor="nome-completo" rotulo="Nome completo">
@@ -190,7 +190,6 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
                 aria-controls="painel-cidade"
                 onClick={() => definirLocalizacaoAberta(!localizacaoAberta)}
               >
-                <span aria-hidden="true">{localizacaoAberta ? "⌄" : "›"}</span>
                 Escolha sua cidade
               </button>
               {localizacaoAberta && (
@@ -227,7 +226,6 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
                     aria-controls="painel-cidade-alternativa"
                     onClick={() => definirCidadeAlternativaAberta(!cidadeAlternativaAberta)}
                   >
-                    <span aria-hidden="true">{cidadeAlternativaAberta ? "⌄" : "›"}</span>
                     Sua cidade não está listada? Incluir cidade
                   </button>
                   {cidadeAlternativaAberta && (
@@ -251,7 +249,7 @@ export function CadastroUsuario({ aoFechar, aoEntrar }: PropriedadesCadastro) {
                       <button className="botao-incluir" type="button" onClick={incluirCidade} disabled={!estadoEscolhido || carregandoCidadesIbge || !cidadeAlternativa}>
                         {carregandoCidadesIbge ? "Buscando cidades..." : "Incluir cidade"}
                       </button>
-                      <p className="ajuda-cidade">{carregandoCidadesIbge ? "Buscando os municípios deste estado no IBGE." : cidadeEscolhida && !cidadesDisponiveis.some((cidade) => cidade.codigoIbge === cidadeEscolhida) ? "Cidade confirmada pelo IBGE. Ela será incluída no Musik ao concluir o cadastro." : "A cidade será adicionada à base do Musik quando o cadastro for concluído."}</p>
+                      <p className="ajuda-cidade">{carregandoCidadesIbge ? "Buscando os municípios deste estado no IBGE." : cidadeEscolhida && !cidadesDisponiveis.some((cidade) => cidade.codigoIbge === cidadeEscolhida) ? "Cidade confirmada pelo IBGE. Ela será incluída na Tribo Sonora ao concluir o cadastro." : "A cidade será adicionada à base da Tribo Sonora quando o cadastro for concluído."}</p>
                     </div>
                   )}
                 </div>
