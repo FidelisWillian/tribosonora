@@ -2,14 +2,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { UsuarioAutenticado } from "../autenticacao/userLoginService";
 import { PerfilUsuario } from "../perfil-usuario/userProfile";
 import { AnunciosUsuario } from "./userAds";
+import { CriarAnuncioModal } from "./createAdModal";
 import { EventosUsuario } from "./userEvents";
 import { ConfiguracoesUsuario, ConvidarUsuario, FavoritosUsuario, MaisAplaudidosUsuario, MensagensUsuario, MeusFasUsuario, RepertorioUsuario, SouFaUsuario } from "./userDashboardModules";
 import type { DadosPerfilUsuario } from "../perfil-usuario/userProfileService";
+import { formatarClaves, obterSaldoClaves } from "./referralApiService";
 import { Botao, CabecalhoMusik, MenuPainelMobile } from "../../shared/design-system";
 import "./userDashboard.css";
 
 type TelaUsuario = "painel" | "perfil" | "anuncios" | "eventos" | "aplaudidos" | "convidar" | "mensagens" | "favoritos" | "fas" | "soufa" | "repertorio" | "configuracoes";
-type PropriedadesPainel = { usuario: UsuarioAutenticado; telaInicial?: TelaUsuario; aoAbrirTela: (tela: TelaUsuario) => void; aoSair: () => void; aoVoltarHome: () => void; aoAtualizarPerfil: (perfil: Pick<DadosPerfilUsuario, "nomeCompleto" | "codigoAvatar">) => void; aoDesativarConta: () => void };
+type PropriedadesPainel = { usuario: UsuarioAutenticado; telaInicial?: TelaUsuario; criarAnuncioAberto: boolean; anuncioId?: string; abaAnunciosInicial?: "ATIVO" | "ENCERRADO" | "RASCUNHO"; aoEditarAnuncio: (id: string, aba: "ATIVO" | "ENCERRADO" | "RASCUNHO") => void; aoAbrirCriacaoAnuncio: () => void; aoFecharCriacaoAnuncio: () => void; aoSalvarCriacaoAnuncio: () => void; aoAbrirTela: (tela: TelaUsuario) => void; aoSair: () => void; aoVoltarHome: () => void; aoAtualizarPerfil: (perfil: Pick<DadosPerfilUsuario, "nomeCompleto" | "codigoAvatar">) => void; aoDesativarConta: () => void };
 type IconePainel = "painel" | "anuncios" | "eventos" | "aplausos" | "convidar" | "mensagens" | "favoritos" | "fas" | "soufa" | "perfil" | "repertorio" | "configuracoes" | "claves";
 
 function Icone({ tipo, children }: { tipo: IconePainel; children?: ReactNode }) {
@@ -51,7 +53,7 @@ const navegacao: { nome: string; icone: IconePainel; chave: string }[] = [
 ];
 
 const metricas: { nome: string; valor: string; icone: "claves" | "tabela" | "calendario" | "taca" | "carta" | "fas" | "aplauso" | "repertorio" }[] = [
-  { nome: "Claves disponíveis", valor: "1.250", icone: "claves" },
+  { nome: "Claves disponíveis", valor: "—", icone: "claves" },
   { nome: "Anúncios ativos", valor: "3", icone: "tabela" },
   { nome: "Rolê da cidade", valor: "3", icone: "calendario" },
   { nome: "Mais Aplaudidos", valor: "1", icone: "taca" },
@@ -76,11 +78,22 @@ function Guia({ titulo, resumo, children }: { titulo: string; resumo: string; ch
   return <details className="painel-guia"><summary><span><strong>{titulo}</strong><small>{resumo}</small></span><b aria-hidden="true">⌄</b></summary><div className="painel-guia-conteudo">{children}</div></details>;
 }
 
-export function PainelUsuario({ usuario, telaInicial = "painel", aoAbrirTela, aoSair, aoVoltarHome, aoAtualizarPerfil, aoDesativarConta }: PropriedadesPainel) {
+export function PainelUsuario({ usuario, telaInicial = "painel", criarAnuncioAberto, anuncioId, abaAnunciosInicial, aoEditarAnuncio, aoAbrirCriacaoAnuncio, aoFecharCriacaoAnuncio, aoSalvarCriacaoAnuncio, aoAbrirTela, aoSair, aoVoltarHome, aoAtualizarPerfil, aoDesativarConta }: PropriedadesPainel) {
   const [usuarioAtual, definirUsuarioAtual] = useState(usuario);
+  const [saldoClaves, definirSaldoClaves] = useState("—");
   const telaAtual = telaInicial;
   const primeiroNome = usuarioAtual.nomeCompleto.trim().split(/\s+/)[0] || usuarioAtual.nomeUsuario;
   const [menuMobileAberto, definirMenuMobileAberto] = useState(false);
+
+  useEffect(() => {
+    const controle = new AbortController();
+    obterSaldoClaves(usuarioAtual.token, controle.signal)
+      .then((saldo) => definirSaldoClaves(formatarClaves(saldo)))
+      .catch((erro: Error) => {
+        if (erro.name !== "AbortError") definirSaldoClaves("—");
+      });
+    return () => controle.abort();
+  }, [usuarioAtual.token]);
 
   useEffect(() => {
     document.body.classList.toggle("ui-painel-mobile-menu-aberto", menuMobileAberto);
@@ -127,10 +140,10 @@ export function PainelUsuario({ usuario, telaInicial = "painel", aoAbrirTela, ao
       <div className="painel-layout">
         <aside className="painel-menu" aria-label="Menu do painel">{renderizarItensMenu()}</aside>
         <main className="painel-principal">
-          {telaAtual === "perfil" ? <PerfilUsuario usuario={usuarioAtual} aoCancelar={() => aoAbrirTela("painel")} aoSalvar={(perfil) => { definirUsuarioAtual((anterior) => ({ ...anterior, nomeCompleto: perfil.nomeCompleto })); aoAtualizarPerfil({ nomeCompleto: perfil.nomeCompleto, codigoAvatar: perfil.codigoAvatar }); }} aoDesativarConta={aoDesativarConta} /> : telaAtual === "anuncios" ? <AnunciosUsuario/> : telaAtual === "eventos" ? <EventosUsuario/> : telaAtual === "aplaudidos" ? <MaisAplaudidosUsuario/> : telaAtual === "convidar" ? <ConvidarUsuario codigoConvite={usuarioAtual.codigoUsuario}/> : telaAtual === "mensagens" ? <MensagensUsuario/> : telaAtual === "favoritos" ? <FavoritosUsuario/> : telaAtual === "fas" ? <MeusFasUsuario/> : telaAtual === "soufa" ? <SouFaUsuario/> : telaAtual === "repertorio" ? <RepertorioUsuario/> : telaAtual === "configuracoes" ? <ConfiguracoesUsuario/> : <section className="painel-pagina" aria-label="Resumo da conta">
+          {telaAtual === "perfil" ? <PerfilUsuario usuario={usuarioAtual} aoCancelar={() => aoAbrirTela("painel")} aoSalvar={(perfil) => { definirUsuarioAtual((anterior) => ({ ...anterior, nomeCompleto: perfil.nomeCompleto })); aoAtualizarPerfil({ nomeCompleto: perfil.nomeCompleto, codigoAvatar: perfil.codigoAvatar }); }} aoDesativarConta={aoDesativarConta} /> : telaAtual === "anuncios" ? <AnunciosUsuario token={usuarioAtual.token} abaInicial={abaAnunciosInicial} aoCriarAnuncio={aoAbrirCriacaoAnuncio} aoEditarAnuncio={aoEditarAnuncio}/> : telaAtual === "eventos" ? <EventosUsuario/> : telaAtual === "aplaudidos" ? <MaisAplaudidosUsuario/> : telaAtual === "convidar" ? <ConvidarUsuario codigoConvite={usuarioAtual.codigoUsuario} token={usuarioAtual.token}/> : telaAtual === "mensagens" ? <MensagensUsuario/> : telaAtual === "favoritos" ? <FavoritosUsuario/> : telaAtual === "fas" ? <MeusFasUsuario/> : telaAtual === "soufa" ? <SouFaUsuario/> : telaAtual === "repertorio" ? <RepertorioUsuario/> : telaAtual === "configuracoes" ? <ConfiguracoesUsuario/> : <section className="painel-pagina" aria-label="Resumo da conta">
             <div className="painel-boas-vindas">
               <div><h1>Olá, {primeiroNome}!</h1><p>Aqui está um resumo da sua conta no Musik.</p></div>
-              <Botao variante="primario" className="painel-botao-principal"><span aria-hidden="true">＋</span> Criar novo anúncio</Botao>
+              <Botao variante="primario" className="painel-botao-principal" onClick={aoAbrirCriacaoAnuncio}><span aria-hidden="true">＋</span> Criar novo anúncio</Botao>
             </div>
 
             <div className="painel-resumo-conta">
@@ -141,7 +154,7 @@ export function PainelUsuario({ usuario, telaInicial = "painel", aoAbrirTela, ao
             </div>
 
             <div className="painel-metricas" aria-label="Resumo da conta">
-              {metricas.map((metrica) => <div className="painel-metrica" key={metrica.nome}><span className="painel-metrica-icone"><IconeMetrica icone={metrica.icone}/></span><span className="painel-metrica-texto"><span>{metrica.nome}</span><strong>{metrica.valor}</strong></span></div>)}
+              {metricas.map((metrica) => <div className="painel-metrica" key={metrica.nome}><span className="painel-metrica-icone"><IconeMetrica icone={metrica.icone}/></span><span className="painel-metrica-texto"><span>{metrica.nome}</span><strong>{metrica.icone === "claves" ? saldoClaves : metrica.valor}</strong></span></div>)}
             </div>
 
             <section className="painel-guias" aria-label="Guias do Musik">
@@ -164,6 +177,7 @@ export function PainelUsuario({ usuario, telaInicial = "painel", aoAbrirTela, ao
           </section>}
         </main>
       </div>
+      {criarAnuncioAberto && <CriarAnuncioModal token={usuarioAtual.token} anuncioId={anuncioId} aoFechar={aoFecharCriacaoAnuncio} aoSalvar={aoSalvarCriacaoAnuncio} />}
     </div>
   );
 }

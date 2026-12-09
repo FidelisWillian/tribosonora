@@ -10,6 +10,7 @@ export type DadosCadastroUsuario = {
   siglaUf: string;
   codigoIbgeCidade: string;
   codigoAvatar: string;
+  codigoConvite?: string;
 };
 type RespostaErro = { message?: string | string[] };
 type RespostaCadastro = { mensagem?: string };

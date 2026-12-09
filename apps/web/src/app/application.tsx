@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router";
 import { Homepage } from "../features/inicio/homepage";
 import { CadastroUsuario } from "../features/cadastro-usuario/userRegistration";
 import { LoginUsuario } from "../features/autenticacao/userLogin";
@@ -109,7 +109,10 @@ export function Aplicacao() {
   };
 
   const rotasPainel = { painel: "/painel", perfil: "/painel/perfil", anuncios: "/painel/anuncios", eventos: "/painel/role", aplaudidos: "/painel/mais-aplaudidos", convidar: "/painel/convidar", mensagens: "/painel/mensagens", favoritos: "/painel/favoritos", fas: "/painel/meus-fas", soufa: "/painel/sou-fa", repertorio: "/painel/repertorio", configuracoes: "/painel/configuracoes" } as const;
-  const paginaPainel = (telaInicial: keyof typeof rotasPainel) => {
+  const abaAnunciosNavegacao = (localizacao.state as { abaAnunciosInicial?: "ATIVO" | "ENCERRADO" | "RASCUNHO" } | null)?.abaAnunciosInicial;
+  const paginaPainel = (telaInicial: keyof typeof rotasPainel, criarAnuncioAberto = false, anuncioId?: string) => {
+    const origemModal = (localizacao.state as { retorno?: string } | null)?.retorno;
+    const retornoModal = origemModal === "/painel/anuncios" ? "/painel/anuncios" : "/painel";
     if (!usuarioAutenticado) {
       return <Navigate to="/entrar" replace state={{ from: localizacao.pathname }} />;
     }
@@ -118,6 +121,12 @@ export function Aplicacao() {
       <PainelUsuario
         usuario={usuarioAutenticado}
         telaInicial={telaInicial}
+        criarAnuncioAberto={criarAnuncioAberto}
+        anuncioId={anuncioId}
+        aoEditarAnuncio={(id, aba) => navegar("/painel/anuncios/" + encodeURIComponent(id) + "/editar", { state: { retorno: localizacao.pathname, abaAnunciosInicial: aba } })}
+        aoAbrirCriacaoAnuncio={() => navegar("/painel/anuncios/novo", { state: { retorno: localizacao.pathname } })}
+        aoFecharCriacaoAnuncio={() => navegar(retornoModal, { replace: true, state: null })}
+        aoSalvarCriacaoAnuncio={() => navegar("/painel/anuncios", { replace: true, state: { abaAnunciosInicial: abaAnunciosNavegacao ?? (anuncioId ? "ATIVO" : "RASCUNHO") } })}
         aoAbrirTela={(tela) => navegar(rotasPainel[tela])}
         aoSair={aoSair}
         aoDesativarConta={aoConcluirDesativacao}
@@ -142,6 +151,8 @@ export function Aplicacao() {
       <Route path="/cadastro" element={usuarioAutenticado ? <Navigate to={usuarioAutenticado.administrador ? "/admin" : "/painel"} replace /> : <>{paginaInicial}<CadastroUsuario aoFechar={() => navegar("/")} aoEntrar={() => navegar("/entrar")} /></>} />
       <Route path="/painel" element={paginaPainel("painel")} />
       <Route path="/painel/perfil" element={paginaPainel("perfil")} />
+      <Route path="/painel/anuncios/novo" element={paginaPainel("painel", true)} />
+      <Route path="/painel/anuncios/:anuncioId/editar" element={<RotaEditarAnuncio renderizar={(id) => paginaPainel("anuncios", true, id)} />} />
       <Route path="/painel/anuncios" element={paginaPainel("anuncios")} />
       <Route path="/painel/role" element={paginaPainel("eventos")} />
       <Route path="/painel/mais-aplaudidos" element={paginaPainel("aplaudidos")} />
@@ -156,4 +167,9 @@ export function Aplicacao() {
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
+}
+
+function RotaEditarAnuncio({ renderizar }: { renderizar: (id: string | undefined) => ReactNode }) {
+  const { anuncioId } = useParams();
+  return renderizar(anuncioId);
 }
