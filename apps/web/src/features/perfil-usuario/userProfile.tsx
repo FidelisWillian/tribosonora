@@ -226,7 +226,7 @@ export function PerfilUsuario({ usuario, aoCancelar, aoSalvar, aoDesativarConta 
       {carregando ? <p className="perfil-carregando" role="status">Carregando seus dados...</p> : erro && !perfil.email ? <p className="perfil-mensagem erro" role="alert">{erro}</p> : (
         <form className="perfil-formulario" autoComplete="new-password" onSubmit={salvar}>
           <section className="perfil-secao">
-            <h2>Dados da conta</h2><p>Informações usadas para identificar você no Musik.</p>
+            <h2>Dados da conta</h2><p>Informações usadas para identificar você na Tribo Sonora.</p>
             <div className="perfil-grade-campos">
               <Campo className="perfil-campo" htmlFor="perfil-nome" rotulo="Nome completo"><input className="ui-controle" id="perfil-nome" value={perfil.nomeCompleto} onChange={(evento) => atualizar("nomeCompleto", evento.target.value)} autoComplete="name" required maxLength={150}/></Campo>
               <Campo className="perfil-campo" htmlFor="perfil-usuario" rotulo="Nome de usuário"><input className="ui-controle" id="perfil-usuario" value={perfil.nomeUsuario} readOnly aria-readonly="true" autoComplete="username"/><span className="perfil-nota">Esse nome identifica sua conta no portal.</span></Campo>

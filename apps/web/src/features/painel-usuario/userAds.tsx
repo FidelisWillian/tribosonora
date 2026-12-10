@@ -84,7 +84,7 @@ export function AnunciosUsuario({ token, abaInicial, aoCriarAnuncio, aoEditarAnu
 
   return <section className="painel-pagina anuncios-pagina" aria-labelledby="anuncios-titulo">
     <header className="anuncios-cabecalho">
-      <div><h1 id="anuncios-titulo">Anúncios</h1><p>Gerencie, edite e acompanhe seus anúncios no Musik.</p></div>
+      <div><h1 id="anuncios-titulo">Anúncios</h1><p>Gerencie, edite e acompanhe seus anúncios na Tribo Sonora.</p></div>
       <Botao variante="primario" className="anuncios-criar" onClick={aoCriarAnuncio}><span aria-hidden="true">＋</span> Criar novo anúncio</Botao>
     </header>
 

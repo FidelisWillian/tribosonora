@@ -70,7 +70,7 @@ export function ConvidarUsuario({ codigoConvite, token }: PropriedadesConvidar) 
     contexto.fill();
     contexto.fillStyle = "#fff";
     contexto.font = "800 58px Arial";
-    contexto.fillText("Musik", 100, 150);
+    contexto.fillText("Tribo Sonora", 100, 150);
     contexto.fillStyle = "#e8e9ff";
     contexto.font = "italic 700 27px Arial";
     contexto.fillText("A sua comunidade de música", 100, 195);
@@ -89,7 +89,7 @@ export function ConvidarUsuario({ codigoConvite, token }: PropriedadesConvidar) 
       const url = URL.createObjectURL(blob);
       const linkDownload = document.createElement("a");
       linkDownload.href = url;
-      linkDownload.download = "convite-musik.png";
+      linkDownload.download = "convite-tribo-sonora.png";
       linkDownload.click();
       URL.revokeObjectURL(url);
       definirAviso("Cartão baixado como imagem PNG.");
@@ -97,10 +97,10 @@ export function ConvidarUsuario({ codigoConvite, token }: PropriedadesConvidar) 
   }
 
   async function compartilharCartao() {
-    const texto = "Vem para o Musik! Use meu código de convite " + codigo + ": " + link;
+    const texto = "Vem para a Tribo Sonora! Use meu código de convite " + codigo + ": " + link;
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Convite Musik", text: texto, url: link });
+        await navigator.share({ title: "Convite Tribo Sonora", text: texto, url: link });
       } catch {
         // O usuário pode fechar o seletor de compartilhamento.
       }
@@ -110,9 +110,9 @@ export function ConvidarUsuario({ codigoConvite, token }: PropriedadesConvidar) 
   }
 
   return <section className="painel-pagina modulo-pagina" aria-label="Convidar">
-    <CabecalhoModulo titulo="Convidar" descricao="Ajude o Musik a crescer! Divulgue seu convite entre músicos, bandas e grupos nas redes sociais." />
+    <CabecalhoModulo titulo="Convidar" descricao="Ajude a Tribo Sonora a crescer! Divulgue seu convite entre músicos, bandas e grupos nas redes sociais." />
     <details className="modulo-guia">
-      <summary><span><strong>Saiba mais sobre como funciona</strong><small>Convide pessoas para a comunidade Musik.</small></span><b aria-hidden="true">⌄</b></summary>
+      <summary><span><strong>Saiba mais sobre como funciona</strong><small>Convide pessoas para a comunidade Tribo Sonora.</small></span><b aria-hidden="true">⌄</b></summary>
       <div>
         <h3>Como funciona o convite?</h3>
         <p>Compartilhe seu código, link ou cartão de convite. Quando uma pessoa concluir o cadastro com seu código válido, você recebe 50 Claves na sua conta.</p>

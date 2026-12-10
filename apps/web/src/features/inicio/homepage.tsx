@@ -273,7 +273,6 @@ function PopupClavesInicial({ abertoInicialmente, aoFechar }: { abertoInicialmen
 
   useEffect(() => {
     if (!aberto) return;
-    const overflowAnterior = document.body.style.overflow;
     const focoAnterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const fecharComEscape = (evento: globalThis.KeyboardEvent) => {
       if (evento.key === "Escape") {
@@ -282,11 +281,9 @@ function PopupClavesInicial({ abertoInicialmente, aoFechar }: { abertoInicialmen
       }
     };
 
-    document.body.style.overflow = "hidden";
     botaoFecharRef.current?.focus({ preventScroll: true });
     document.addEventListener("keydown", fecharComEscape);
     return () => {
-      document.body.style.overflow = overflowAnterior;
       document.removeEventListener("keydown", fecharComEscape);
       focoAnterior?.focus({ preventScroll: true });
     };
@@ -300,7 +297,7 @@ function PopupClavesInicial({ abertoInicialmente, aoFechar }: { abertoInicialmen
   };
 
   return (
-    <div className="home-claves-overlay is-open" role="dialog" aria-modal="true" aria-labelledby="home-claves-dialog-title">
+    <div className="home-claves-overlay is-open" role="dialog" aria-modal="true" aria-labelledby="home-claves-dialog-title" data-bloqueia-rolagem>
       <section className="home-claves-dialog summary-view" aria-label="Resumo do sistema de Claves">
         <h2 className="home-claves-card-title" id="home-claves-dialog-title">Sistema de Claves!</h2>
         <button ref={botaoFecharRef} className="home-claves-close" type="button" aria-label="Fechar janela de Claves" onClick={fechar}><span aria-hidden="true">×</span></button>

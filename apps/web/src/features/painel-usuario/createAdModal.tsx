@@ -113,19 +113,14 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
   const mostrarEndereco = precisaCidade && ["Escola de música", "Estúdios de ensaio", "Luthier e serviços", "Gravação e mixagem", "Bares e casas de show"].includes(categoria);
 
   useEffect(() => {
-    const overflowHtml = document.documentElement.style.overflow;
-    const overflowBody = document.body.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
     const teclaEscape = (evento: KeyboardEvent) => { if (evento.key === "Escape") aoFechar(); };
     window.addEventListener("keydown", teclaEscape);
-    fecharRef.current?.focus();
-    return () => {
-      document.documentElement.style.overflow = overflowHtml;
-      document.body.style.overflow = overflowBody;
-      window.removeEventListener("keydown", teclaEscape);
-    };
+    return () => window.removeEventListener("keydown", teclaEscape);
   }, [aoFechar]);
+
+  useEffect(() => {
+    fecharRef.current?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     listarEstadosDisponiveis().then(definirEstados).catch(() => definirAviso("Não foi possível carregar a lista de estados."));
@@ -308,16 +303,15 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
   const cidadesSugeridas = cidadesIbge.filter((item) => !cidadeManual.trim() || item.nomeCidade.toLocaleLowerCase("pt-BR").includes(cidadeManual.trim().toLocaleLowerCase("pt-BR"))).slice(0, 10);
   const diasSemana = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"];
 
-  if (anuncioId && carregandoAnuncio) return <div className="anuncio-modal-fundo" role="presentation"><section className="anuncio-modal" role="dialog" aria-modal="true" aria-labelledby="anuncio-modal-titulo"><header className="anuncio-modal-cabecalho"><div><h1 id="anuncio-modal-titulo">Editar anúncio</h1><p>Musik · Formulário de anúncio</p></div><button className="anuncio-modal-fechar" type="button" aria-label="Fechar" onClick={aoFechar}>×</button></header><p role="status">Carregando os dados do anúncio...</p></section></div>;
-
-  return <div className="anuncio-modal-fundo" role="presentation" onMouseDown={(evento) => { if (evento.target === evento.currentTarget) aoFechar(); }}>
+  return (
+    <div className="anuncio-modal-fundo" data-bloqueia-rolagem onMouseDown={(evento) => { if (evento.target === evento.currentTarget) aoFechar(); }}>
     <section className="anuncio-modal" role="dialog" aria-modal="true" aria-labelledby="anuncio-modal-titulo">
       <header className="anuncio-modal-cabecalho">
-        <div><h1 id="anuncio-modal-titulo">{anuncioId ? "Editar anúncio" : "Criar anúncio"}</h1><p>Musik · Formulário de anúncio</p></div>
+        <div><h1 id="anuncio-modal-titulo">{anuncioId ? "Editar anúncio" : "Criar anúncio"}</h1><p>Tribo Sonora · Formulário de anúncio</p></div>
         <button ref={fecharRef} className="anuncio-modal-fechar" type="button" aria-label="Fechar" onClick={aoFechar}>×</button>
       </header>
 
-      <form onSubmit={enviar}>
+      {anuncioId && carregandoAnuncio ? <p role="status">Carregando os dados do anúncio...</p> : <form onSubmit={enviar}>
         <div className="anuncio-modal-campos">
           <label className="anuncio-campo"><span>O que você deseja?</span>
             <select value={tipo} disabled={Boolean(anuncioId)} onChange={(evento) => mudarTipo(evento.target.value as TipoAnuncio)}>
@@ -335,7 +329,7 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
 
           {precisaCidade && <section className="anuncio-localizacao">
             <button className="anuncio-detalhes-toggle" type="button" aria-expanded={localizacaoAberta} onClick={() => definirLocalizacaoAberta((aberto) => !aberto)}>
-              <span aria-hidden="true">{localizacaoAberta ? "⌄" : "›"}</span> Escolha sua cidade
+              Escolha sua cidade
             </button>
             {localizacaoAberta && <div className="anuncio-localizacao-painel">
               <label className="anuncio-campo"><span>Estado</span>
@@ -351,7 +345,7 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
                 </select>
               </label>
               <button className="anuncio-detalhes-toggle" type="button" aria-expanded={cidadeAlternativaAberta} onClick={() => definirCidadeAlternativaAberta((aberto) => !aberto)}>
-                <span aria-hidden="true">{cidadeAlternativaAberta ? "⌄" : "›"}</span> Sua cidade não está na lista? Incluir cidade
+                Sua cidade não está na lista? Incluir cidade
               </button>
               {cidadeAlternativaAberta && <label className="anuncio-campo"><span>Nome da cidade</span>
                 <input value={cidadeManual} onChange={(evento) => { definirCidadeManual(evento.target.value); definirCodigoIbgeCidade(""); }} maxLength={100} placeholder="Digite o nome da cidade" />
@@ -361,15 +355,15 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
             </div>}
           </section>}
 
-          <label className="anuncio-campo"><span>Categoria do anúncio</span>
-            <select value={categoria} disabled={Boolean(anuncioId)} onChange={(evento) => { definirCategoria(evento.target.value); limparSelecoes(); definirMostrarDetalhes(false); }}>
+          <div className="anuncio-campo"><label htmlFor="anuncio-categoria">Categoria do anúncio</label>
+            <select id="anuncio-categoria" value={categoria} disabled={Boolean(anuncioId)} onChange={(evento) => { definirCategoria(evento.target.value); limparSelecoes(); definirMostrarDetalhes(false); }}>
               {categorias.map((item) => <option key={item} value={item}>{item === "Músicos, Cantores e Bandas (Autoral/Hobby)" ? "Músicos, Cantores e Bandas (Hobby)" : item}</option>)}
             </select>
             <button className="anuncio-detalhes-toggle" type="button" aria-expanded={mostrarDetalhes} onClick={() => definirMostrarDetalhes((aberto) => !aberto)}>
-              <span aria-hidden="true">{mostrarDetalhes ? "⌄" : "›"}</span> Detalhes da categoria
+              Detalhes da categoria
             </button>
             {mostrarDetalhes && <small className="anuncio-detalhes-texto">{notaCategoria}</small>}
-          </label>
+          </div>
 
           {tipo === "community" && categoria === "Tô sem banda" && <label className="anuncio-campo"><span>Como você procura uma banda?</span><select value={classificacaoBuscaBanda} onChange={(evento) => definirClassificacaoBuscaBanda(evento.target.value)}><option value="">Selecione uma opção</option><option>Hobby</option><option>Profissional</option></select></label>}
 
@@ -454,13 +448,13 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
           </div>
 
           <div className="anuncio-responsabilidade">
-            <p>Quem publica é responsável pelos dados de contato divulgados e deve ter autorização para compartilhar informações de terceiros. O Musik não intermedeia as negociações.</p>
+            <p>Quem publica é responsável pelos dados de contato divulgados e deve ter autorização para compartilhar informações de terceiros. A Tribo Sonora não intermedeia as negociações.</p>
             <label><input type="checkbox" checked={aceiteContato} onChange={(evento) => definirAceiteContato(evento.target.checked)} /><span>Li e estou ciente de que sou responsável pelos dados de contato que publico e de que devo ter autorização para divulgar dados de terceiros.</span></label>
           </div>
 
           {tipo === "sale" && <div className="anuncio-responsabilidade anuncio-responsabilidade-venda">
             <strong>Atenção: responsabilidade pela negociação</strong>
-            <p>O Musik não participa das negociações. Pagamento, envio, entrega e verificação do produto são responsabilidades das partes.</p>
+            <p>A Tribo Sonora não participa das negociações. Pagamento, envio, entrega e verificação do produto são responsabilidades das partes.</p>
             <label><input type="checkbox" checked={aceiteVenda} onChange={(evento) => definirAceiteVenda(evento.target.checked)} /><span>Li e estou ciente das condições e responsabilidades da negociação.</span></label>
           </div>}
 
@@ -477,7 +471,8 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
           <Botao variante="contorno" type="button" onClick={aoFechar} disabled={salvando || carregandoAnuncio}>Cancelar</Botao>
           <Botao variante="primario" type="submit" disabled={salvando || carregandoAnuncio}>{salvando ? "Salvando..." : anuncioId ? "Salvar alterações" : "Salvar rascunho"}</Botao>
         </footer>
-      </form>
+      </form>}
     </section>
-  </div>;
+    </div>
+  );
 }

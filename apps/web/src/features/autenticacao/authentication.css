@@ -1,8 +1,8 @@
 .camada-autenticacao {
-  position:absolute;z-index:51;top:var(--auth-top-documento,0px);right:0;left:0;
+  position:fixed;z-index:51;inset:0;
   display:flex;align-items:flex-start;justify-content:center;
-  width:100%;height:max-content;min-height:100vh;overflow:visible;padding:32px 20px 48px;
-  background:transparent;box-sizing:border-box;
+  overflow-y:auto;overscroll-behavior:contain;padding:32px 20px 48px;
+  background:rgba(16,21,46,.42);box-sizing:border-box;
 }
 .sombreamento-autenticacao {
   position:fixed;z-index:50;inset:0;background:rgba(16,21,46,.42);
@@ -11,16 +11,9 @@
   position:relative;width:min(100%,520px);height:auto;max-height:none;overflow:visible;overscroll-behavior:auto;
   border-radius:22px;padding:30px;background:#fff;box-shadow:0 24px 70px rgba(12,18,50,.2);
 }
-.camada-autenticacao--login {
-  position:fixed;inset:0;top:0;right:0;bottom:0;left:0;
-  height:auto;min-height:100vh;overflow-y:auto;overscroll-behavior:contain;
-  background:rgba(16,21,46,.42);
-}
 .camada-autenticacao--login .cartao-autenticacao {
   max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain;
 }
-.cartao-cadastro { scrollbar-width:none; -ms-overflow-style:none; }
-.cartao-cadastro::-webkit-scrollbar { display:none; }
 .marca-autenticacao { display:inline-flex; min-width:0; align-items:center; gap:6px; margin:4px 0 24px; }
 .marca-autenticacao .marca-musik__simbolo { width:36px; flex-basis:36px; }
 .marca-autenticacao .marca-musik__texto strong { font-size:20px; letter-spacing:-.8px; line-height:.82; }
@@ -49,6 +42,8 @@
   }
   .cartao-autenticacao { width:min(100%,440px);max-height:90vh;overflow-y:auto;overscroll-behavior:contain;padding:24px 19px;border-radius:28px!important; }
   .camada-autenticacao--login .cartao-autenticacao { max-height:calc(100dvh - 32px); }
+  .camada-autenticacao--cadastro { align-items:flex-start; }
+  .camada-autenticacao--cadastro .cartao-autenticacao { max-height:none;overflow:visible; }
   .cartao-autenticacao h2 { font-size:24px; }
   .botao-criar-conta { margin-top:14px; }
 }

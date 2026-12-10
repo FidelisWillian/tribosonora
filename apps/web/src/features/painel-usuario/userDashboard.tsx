@@ -75,8 +75,30 @@ function IconeMetrica({ icone }: { icone: (typeof metricas)[number]["icone"] }) 
 }
 
 function Guia({ titulo, resumo, children }: { titulo: string; resumo: string; children: ReactNode }) {
-  return <details className="painel-guia"><summary><span><strong>{titulo}</strong><small>{resumo}</small></span><b aria-hidden="true">⌄</b></summary><div className="painel-guia-conteudo">{children}</div></details>;
+  return (
+    <details className="painel-guia">
+      <summary>
+        <i className="painel-guia-icone" aria-hidden="true"><Icone tipo="claves" /></i>
+        <span><strong>{titulo}</strong><small>{resumo}</small></span>
+        <svg className="painel-guia-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </summary>
+      <div className="painel-guia-conteudo">{children}</div>
+    </details>
+  );
 }
+
+const recompensasClaves = [
+  { titulo: "Participe", descricao: "Aplauda músicas na seção ‘Mais Aplaudidos’.", condicao: "Por aplauso válido", valor: 2, icone: "aplauso" },
+  { titulo: "Colabore", descricao: "Cadastre um evento válido no Rolê da Cidade.", condicao: "Por evento válido", valor: 10, icone: "calendario" },
+  { titulo: "Traga gente", descricao: "Traga novos membros para a comunidade.", condicao: "Por novo membro válido", valor: 50, icone: "convidar" },
+  { titulo: "Brilhe", descricao: "Seja campeão de ‘Mais Aplaudidos da Semana’.", condicao: "Prêmio do campeão", valor: 250, icone: "taca" },
+] as const;
+
+const destaquesClaves = [
+  { titulo: "Destaque na categoria", descricao: "Sua música, banda, trabalho ou negócio fica por 5 dias no destaque principal da categoria, visível para pessoas de todo o Brasil.", valor: 250, icone: "●" },
+  { titulo: "Destaque na home", descricao: "Sua música, banda, trabalho ou negócio fica por 5 dias no espaço central da página inicial, visível para pessoas de todo o Brasil.", valor: 500, icone: "◎" },
+  { titulo: "Destaque Premium", descricao: "Seu anúncio ganha prioridade nos resultados, aumentando as chances de ser encontrado por quem procura seu trabalho.", valor: 100, icone: "↑" },
+] as const;
 
 export function PainelUsuario({ usuario, telaInicial = "painel", criarAnuncioAberto, anuncioId, abaAnunciosInicial, aoEditarAnuncio, aoAbrirCriacaoAnuncio, aoFecharCriacaoAnuncio, aoSalvarCriacaoAnuncio, aoAbrirTela, aoSair, aoVoltarHome, aoAtualizarPerfil, aoDesativarConta }: PropriedadesPainel) {
   const [usuarioAtual, definirUsuarioAtual] = useState(usuario);
@@ -121,6 +143,7 @@ export function PainelUsuario({ usuario, telaInicial = "painel", criarAnuncioAbe
 
   return (
     <div className="painel-usuario">
+      <div inert={criarAnuncioAberto}>
       <CabecalhoMusik className="painel-cabecalho" classeAcoes="painel-acoes-cabecalho" hrefMarca="/" aoClicarMarca={(evento) => { evento.preventDefault(); aoVoltarHome(); }}>
         <button type="button" className="ui-painel-menu-mobile-toggle" aria-label="Abrir menu do painel" aria-controls="painel-menu-mobile" aria-expanded={menuMobileAberto} onClick={() => definirMenuMobileAberto(!menuMobileAberto)}><span><i/><i/><i/></span></button>
         <Botao variante="contorno" compacto className="painel-voltar ui-painel-voltar" onClick={aoVoltarHome}>Voltar</Botao>
@@ -142,7 +165,7 @@ export function PainelUsuario({ usuario, telaInicial = "painel", criarAnuncioAbe
         <main className="painel-principal">
           {telaAtual === "perfil" ? <PerfilUsuario usuario={usuarioAtual} aoCancelar={() => aoAbrirTela("painel")} aoSalvar={(perfil) => { definirUsuarioAtual((anterior) => ({ ...anterior, nomeCompleto: perfil.nomeCompleto })); aoAtualizarPerfil({ nomeCompleto: perfil.nomeCompleto, codigoAvatar: perfil.codigoAvatar }); }} aoDesativarConta={aoDesativarConta} /> : telaAtual === "anuncios" ? <AnunciosUsuario token={usuarioAtual.token} abaInicial={abaAnunciosInicial} aoCriarAnuncio={aoAbrirCriacaoAnuncio} aoEditarAnuncio={aoEditarAnuncio}/> : telaAtual === "eventos" ? <EventosUsuario/> : telaAtual === "aplaudidos" ? <MaisAplaudidosUsuario/> : telaAtual === "convidar" ? <ConvidarUsuario codigoConvite={usuarioAtual.codigoUsuario} token={usuarioAtual.token}/> : telaAtual === "mensagens" ? <MensagensUsuario/> : telaAtual === "favoritos" ? <FavoritosUsuario/> : telaAtual === "fas" ? <MeusFasUsuario/> : telaAtual === "soufa" ? <SouFaUsuario/> : telaAtual === "repertorio" ? <RepertorioUsuario/> : telaAtual === "configuracoes" ? <ConfiguracoesUsuario/> : <section className="painel-pagina" aria-label="Resumo da conta">
             <div className="painel-boas-vindas">
-              <div><h1>Olá, {primeiroNome}!</h1><p>Aqui está um resumo da sua conta no Musik.</p></div>
+              <div><h1>Olá, {primeiroNome}!</h1><p>Aqui está um resumo da sua conta na Tribo Sonora.</p></div>
               <Botao variante="primario" className="painel-botao-principal" onClick={aoAbrirCriacaoAnuncio}><span aria-hidden="true">＋</span> Criar novo anúncio</Botao>
             </div>
 
@@ -157,25 +180,51 @@ export function PainelUsuario({ usuario, telaInicial = "painel", criarAnuncioAbe
               {metricas.map((metrica) => <div className="painel-metrica" key={metrica.nome}><span className="painel-metrica-icone"><IconeMetrica icone={metrica.icone}/></span><span className="painel-metrica-texto"><span>{metrica.nome}</span><strong>{metrica.icone === "claves" ? saldoClaves : metrica.valor}</strong></span></div>)}
             </div>
 
-            <section className="painel-guias" aria-label="Guias do Musik">
+            <section className="painel-guias" aria-label="Guias da Tribo Sonora">
               <Guia titulo="Bora entender as Claves?" resumo="Descubra como ganhar e usar suas Claves.">
-                <div className="painel-guia-intro"><h3>Claves, a moeda virtual do Musik</h3><p><strong>O Musik é gratuito!</strong> Você participa, ajuda a comunidade a crescer e ainda ganha Claves para valorizar sua música ou seu negócio.</p><p>Aqui, quem faz a comunidade crescer é você! Cada participação, contribuição e interação ajuda o Musik a chegar mais longe. E, para reconhecer quem faz parte desse crescimento, você ganha Claves como bonificação.</p><p>Depois, pode usar suas Claves para dar mais visibilidade aos seus anúncios, destacar sua música ou seu negócio e conquistar melhores posições no portal.</p></div>
-                <h3>Como ganhar Claves?</h3><p>É simples: participe, conquiste e destaque!</p><ul><li><strong>Participe:</strong> aplauda músicas na seção “Mais Aplaudidos”. <b>+2 Claves</b></li><li><strong>Colabore:</strong> cadastre um evento válido no Rolê da Cidade. <b>+10 Claves</b></li><li><strong>Traga gente:</strong> convide novos membros para a comunidade. <b>+50 Claves</b></li><li><strong>Brilhe:</strong> seja campeão de “Mais Aplaudidos da Semana”. <b>+250 Claves</b></li></ul>
-                <h3>E depois, o que faço com elas?</h3><p>Use Claves para destacar seus anúncios: destaque na categoria por 250 Claves, destaque na home por 500 Claves ou destaque Premium por 100 Claves.</p>
-                <p><strong>Participe, ganhe Claves, faça sua música ou seu negócio chegar mais longe e ajude nossa comunidade a crescer!</strong></p>
+                <div className="painel-guia-intro">
+                  <h3><span className="painel-guia-icone" aria-hidden="true">𝄞</span> Claves, a moeda virtual da Tribo Sonora</h3>
+                  <p><strong>A Tribo Sonora é gratuita!</strong> Você participa, ajuda a comunidade a crescer e ainda ganha Claves para valorizar sua música ou seu negócio.</p>
+                  <p>Aqui, quem faz a comunidade crescer é você! Cada participação, contribuição e interação ajuda a Tribo Sonora a chegar mais longe. E, para reconhecer quem faz parte desse crescimento, você ganha Claves como bonificação.</p>
+                  <p>Depois, pode usar suas Claves para dar mais visibilidade aos seus anúncios, destacar sua música ou seu negócio e conquistar melhores posições no portal.</p>
+                  <p><strong>Participe, ganhe Claves, faça sua música ou seu negócio chegar mais longe e ajude nossa comunidade a crescer!</strong></p>
+                </div>
+                <h3>Como ganhar Claves?</h3>
+                <p>É simples: participe, conquiste e destaque!</p>
+                <ul className="painel-guia-lista">
+                  {recompensasClaves.map(({ titulo, descricao, condicao, valor, icone }, indice) => (
+                    <li key={titulo}>
+                      <span className="painel-guia-icone" aria-hidden="true">{icone === "convidar" ? <Icone tipo="convidar" /> : <IconeMetrica icone={icone} />}</span>
+                      <div><strong>{indice + 1}. {titulo}</strong><p>{descricao}</p><small>{condicao}</small></div>
+                      <b>+{valor} Claves</b>
+                    </li>
+                  ))}
+                </ul>
+                <h3><span className="painel-guia-icone" aria-hidden="true">✧</span> E depois, o que faço com elas?</h3>
+                <p>Use Claves para destacar seus anúncios.</p>
+                <ul className="painel-guia-lista">
+                  {destaquesClaves.map(({ titulo, descricao, valor, icone }) => (
+                    <li key={titulo}>
+                      <span className="painel-guia-icone" aria-hidden="true">{icone}</span>
+                      <div><strong>{titulo}</strong><p>{descricao}</p></div>
+                      <b>{valor} Claves</b>
+                    </li>
+                  ))}
+                </ul>
               </Guia>
               <Guia titulo="Bora entender os anúncios?" resumo="Saiba como divulgar seu trabalho e escolher o alcance do anúncio.">
-                <p>O Musik é uma comunidade criada para reunir músicos, artistas, bandas, profissionais, empresas e todos que fazem parte do universo musical, conectando pessoas de diferentes cidades e regiões do Brasil.</p><p>Aqui, quem faz música pode conhecer outros músicos, encontrar produtos, serviços e oportunidades. E quem oferece serviços, trabalha com educação musical, comercializa equipamentos ou possui um negócio ligado à música encontra um espaço para divulgar seu trabalho e ser encontrado por essa comunidade.</p><h3>Onde seu anúncio será exibido?</h3><p><strong>Brasil:</strong> escolha essa abrangência quando seu produto ou serviço puder ser oferecido, vendido ou contratado por pessoas de qualquer região do país. Seu anúncio será exibido no espaço Brasil da categoria correspondente.</p><p><strong>Cidade:</strong> escolha essa abrangência quando seu anúncio estiver direcionado principalmente ao público de uma cidade específica. Ele será exibido no espaço da cidade selecionada.</p><p><strong>Escolha a categoria e a abrangência que deseja alcançar. No Musik, todos podem se conectar, compartilhar oportunidades e fortalecer a comunidade musical!</strong></p>
+                <p>A Tribo Sonora é uma comunidade criada para reunir músicos, artistas, bandas, profissionais, empresas e todos que fazem parte do universo musical, conectando pessoas de diferentes cidades e regiões do Brasil.</p><p>Aqui, quem faz música pode conhecer outros músicos, encontrar produtos, serviços e oportunidades. E quem oferece serviços, trabalha com educação musical, comercializa equipamentos ou possui um negócio ligado à música encontra um espaço para divulgar seu trabalho e ser encontrado por essa comunidade.</p><h3>Onde seu anúncio será exibido?</h3><p><strong>Brasil:</strong> escolha essa abrangência quando seu produto ou serviço puder ser oferecido, vendido ou contratado por pessoas de qualquer região do país, sem depender da sua localização. É ideal para cursos online e serviços prestados a distância. Seu anúncio será exibido no espaço Brasil da categoria correspondente.</p><p><strong>Cidade:</strong> escolha essa abrangência quando seu anúncio estiver direcionado principalmente ao público de uma cidade específica, pela localização do negócio, pela área de atendimento ou pela prestação presencial. Seu anúncio será exibido na cidade e na categoria selecionadas.</p><p><strong>Escolha a categoria que melhor representa sua atividade e a abrangência que deseja alcançar. Na Tribo Sonora, todos podem se conectar, compartilhar oportunidades e fortalecer a comunidade musical!</strong></p>
               </Guia>
               <Guia titulo="Bora entender o Rolê da Cidade?" resumo="Descubra, divulgue e compartilhe eventos da sua cidade.">
-                <p>O Rolê da Cidade é um espaço criado para reunir, em um só lugar, os eventos e as atrações musicais que acontecem nas cidades brasileiras.</p><p>Você pode divulgar um show que sua banda vai realizar, um evento em que vai participar ou uma programação que acontecerá no seu estabelecimento comercial. Mas não precisa ser o organizador para contribuir!</p><p>Se encontrar na internet um show, festival, apresentação ou outro evento musical que vai acontecer na sua cidade, também poderá cadastrá-lo no Musik para que outras pessoas conheçam e possam participar.</p><p>A ideia é simples: cada pessoa compartilha aquilo que sabe, divulga o que está acontecendo e ajuda a manter a comunidade informada.</p><p>Assim, músicos, artistas, estabelecimentos e todos os apaixonados por música colaboram para construir uma agenda cada vez mais completa, aproximando pessoas e valorizando a cena musical de cada cidade.</p><p><strong>O Rolê da Cidade é de todos. Encontrou um evento interessante? Compartilhe com a comunidade!</strong></p>
+                <p>O Rolê da Cidade é um espaço criado para reunir, em um só lugar, os eventos e as atrações musicais que acontecem nas cidades brasileiras.</p><p>Você pode divulgar um show que sua banda vai realizar, um evento em que vai participar ou uma programação que acontecerá no seu estabelecimento comercial. Mas não precisa ser o organizador para contribuir!</p><p>Se você encontrar na internet um show, festival, apresentação ou outro evento musical que vai acontecer na sua cidade, também poderá cadastrá-lo na Tribo Sonora para que outras pessoas conheçam e possam participar.</p><p>A ideia é simples: cada pessoa compartilha aquilo que sabe, divulga o que está acontecendo e ajuda a manter a comunidade informada.</p><p>Assim, músicos, artistas, estabelecimentos e todos os apaixonados por música colaboram para construir uma agenda cada vez mais completa, aproximando pessoas e valorizando a cena musical de cada cidade.</p><p><strong>O Rolê da Cidade é de todos. Encontrou um evento interessante? Compartilhe com a comunidade!</strong></p>
               </Guia>
               <Guia titulo="Bora entender os Mais Aplaudidos da Semana?" resumo="Conheça a música autoral e descubra como participar.">
-                <p>Este espaço foi criado para valorizar a música autoral e dar visibilidade aos artistas que compartilham suas criações com a comunidade Musik.</p><p>Aqui, em vez de curtidas, temos <strong>aplausos</strong>! Qualquer pessoa pode ouvir as músicas participantes e aplaudir aquelas de que mais gostar. As músicas com maior número de aplausos ganham destaque e reconhecimento na comunidade.</p><h3>Como funciona?</h3><p><strong>Período de aplausos:</strong> começa domingo, às 22h, e termina sexta-feira, às 22h.</p><p><strong>As mais aplaudidas:</strong> ao final, as músicas com maior número de aplausos serão reconhecidas na edição da semana.</p><p><strong>Destaque na home:</strong> a música campeã fica em destaque na página inicial do Musik de sexta-feira, às 22h, até domingo, às 22h.</p><h3>Divulgue sua música e convide a comunidade!</h3><p>Compartilhe seu trabalho, convide amigos e fortaleça a comunidade musical. No Musik, a música autoral ganha voz, espaço e reconhecimento!</p>
+                <p>Este espaço foi criado para valorizar a música autoral e dar visibilidade aos artistas que compartilham suas criações com a comunidade Tribo Sonora.</p><p>Aqui, em vez de curtidas, temos <strong>aplausos</strong>! Qualquer pessoa pode ouvir as músicas participantes e aplaudir aquelas de que mais gostar. As músicas com maior número de aplausos ganham destaque e reconhecimento na comunidade.</p><h3>Como funciona?</h3><p><strong>Período de aplausos:</strong> começa domingo, às 22h, e termina sexta-feira, às 22h. Durante esse período, todos podem ouvir as músicas e aplaudir suas favoritas.</p><p><strong>As mais aplaudidas:</strong> ao final do período, as músicas com maior número de aplausos serão reconhecidas na edição da semana.</p><p><strong>Destaque na home:</strong> a música campeã fica em destaque na página inicial da Tribo Sonora de sexta-feira, às 22h, até domingo, às 22h. O destaque fica no card central, com espaço para os links das redes sociais do artista e para ouvir a faixa.</p><h3>Divulgue sua música e convide a comunidade!</h3><p>Compartilhe seu trabalho, convide amigos e fortaleça a comunidade musical. Na Tribo Sonora, a música autoral ganha voz, espaço e reconhecimento!</p>
               </Guia>
             </section>
           </section>}
         </main>
+      </div>
       </div>
       {criarAnuncioAberto && <CriarAnuncioModal token={usuarioAtual.token} anuncioId={anuncioId} aoFechar={aoFecharCriacaoAnuncio} aoSalvar={aoSalvarCriacaoAnuncio} />}
     </div>
