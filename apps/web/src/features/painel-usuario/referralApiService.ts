@@ -1,3 +1,5 @@
+import { fetchAutenticado } from "../../shared/authenticatedFetch";
+
 export type ResumoIndicacoesUsuario = {
   codigoIndicacao: string;
   totalIndicados: number;
@@ -24,7 +26,7 @@ async function obterJson<T>(resposta: Response, mensagemPadrao: string): Promise
 }
 
 export async function obterSaldoClaves(token: string, signal?: AbortSignal): Promise<string> {
-  const resposta = await fetch("/api/claves/carteira", {
+  const resposta = await fetchAutenticado("/api/claves/carteira", {
     headers: { Authorization: "Bearer " + token },
     signal
   });
@@ -33,7 +35,7 @@ export async function obterSaldoClaves(token: string, signal?: AbortSignal): Pro
 }
 
 export async function obterMinhasIndicacoes(token: string, signal?: AbortSignal): Promise<ResumoIndicacoesUsuario> {
-  const resposta = await fetch("/api/indicacoes/minhas", {
+  const resposta = await fetchAutenticado("/api/indicacoes/minhas", {
     headers: { Authorization: "Bearer " + token },
     signal
   });

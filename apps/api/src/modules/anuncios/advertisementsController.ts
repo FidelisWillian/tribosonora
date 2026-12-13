@@ -25,6 +25,11 @@ export class AnunciosControlador {
     return this.anuncios.listarDoUsuario(this.sessao.obterIdUsuario(autorizacao), status, pagina, limite);
   }
 
+  @Get("minhas/quantidade-ativos")
+  contarMeusAnunciosAtivos(@Headers("authorization") autorizacao: string | undefined) {
+    return this.anuncios.contarAtivosDoUsuario(this.sessao.obterIdUsuario(autorizacao));
+  }
+
   @Post(":id/renovar")
   renovar(@Param("id") id: string, @Headers("authorization") autorizacao: string | undefined) {
     return this.anuncios.renovar(this.sessao.obterIdUsuario(autorizacao), id);

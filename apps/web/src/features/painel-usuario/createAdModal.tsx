@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { Botao } from "../../shared/design-system";
+import { Botao, PopupNotificacao } from "../../shared/design-system";
 import { listarCidadesCadastradas, listarCidadesDoIbge, listarEstadosDisponiveis, type CidadeDisponivel, type EstadoDisponivel } from "../cadastro-usuario/userRegistrationService";
 import { atualizarMeuAnuncio, criarRascunhoAnuncio, obterMeuAnuncio, type DadosAnuncioApi } from "./advertisementApiService";
 import "./createAdModal.css";
@@ -162,6 +162,7 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
         definirTipo(anuncio.tipoAnuncio);
         definirAlcance(anuncio.abrangencia);
         definirCategoria(anuncio.categoria);
+        definirCondicao(obterTexto("condicaoProduto"));
         definirTitulo(anuncio.titulo);
         definirDescricao(anuncio.descricao);
         definirEstado(anuncio.siglaUf ?? "");
@@ -244,9 +245,11 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
     if (precisaCidade && (!estado || !codigoIbgeCidade)) { definirAviso("Selecione uma cidade validada para o anúncio."); return; }
     if (mostrarPreco && modoPreco === "preco" && !preco) { definirAviso("Informe um preço ou escolha “A combinar”."); return; }
     if (!aceiteContato) { definirAviso("Confirme a responsabilidade pelos dados de contato."); return; }
+    if (tipo === "sale" && !condicao) { definirAviso("Selecione a condição do produto."); return; }
     if (tipo === "sale" && !aceiteVenda) { definirAviso("Confirme as condições da negociação."); return; }
 
     const detalhes: Record<string, unknown> = {};
+    if (tipo === "sale") detalhes.condicaoProduto = condicao;
     if (mostrarColaboradores) detalhes.atuacoesMusicais = papeis;
     if (mostrarEstilos) detalhes.estilosMusicais = estilosSelecionados;
     if (categoriaCurso) detalhes.areasCurso = areas;
@@ -425,7 +428,7 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
             {modoPreco === "preco" && <div className="anuncio-preco-input"><span>R$</span><input type="number" min="0" step="0.01" value={preco} onChange={(evento) => definirPreco(evento.target.value)} placeholder="0,00" aria-label="Preço em reais" required /></div>}
           </fieldset>}
 
-          {tipo === "sale" && <label className="anuncio-campo"><span>Condição do produto</span><select value={condicao} onChange={(evento) => definirCondicao(evento.target.value)}><option>Novo</option><option>Usado</option></select></label>}
+          {tipo === "sale" && <label className="anuncio-campo"><span>Condição do produto</span><select value={condicao} onChange={(evento) => definirCondicao(evento.target.value)}><option value="" disabled>Selecione a condição</option><option value="Novo">Novo</option><option value="Usado">Usado</option></select></label>}
 
           {mostrarCobranca && <div className="anuncio-campo"><span>Forma de cobrança</span><small>Selecione uma ou mais opções.</small>
             <MultiSelect placeholder="Selecione as formas de cobrança" opcoes={categoria === "Músicos, Cantores e Bandas (Profissional)" ? ["Por show", "Por hora"] : categoria === "Locação de Equipamentos e Instrumentos" ? ["Por hora", "Por trabalho"] : ["Por música", "Por hora", "Por trabalho"]} selecionados={cobrancasSelecionadas} aoAlterar={definirCobrancasSelecionadas} />
@@ -470,13 +473,19 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
           </section>
         </div>
 
-        {aviso && <p className="anuncio-form-aviso" role="alert">{aviso}</p>}
         <footer className="ui-formulario-modal-acoes">
           <Botao variante="contorno" type="button" onClick={aoFechar} disabled={salvando || carregandoAnuncio}>Cancelar</Botao>
           <Botao variante="primario" type="submit" disabled={salvando || carregandoAnuncio}>{salvando ? "Salvando..." : anuncioId ? "Salvar alterações" : "Salvar rascunho"}</Botao>
         </footer>
       </form>}
     </section>
+    {aviso && <PopupNotificacao
+      variante="aviso"
+      titulo="Atenção"
+      mensagem={aviso}
+      textoBotao="Fechar"
+      aoFechar={() => definirAviso("")}
+    />}
     </div>
   );
 }

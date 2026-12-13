@@ -107,6 +107,16 @@ export class AnunciosServico {
     });
   }
 
+  async contarAtivosDoUsuario(idUsuario: string) {
+    await this.encerrarVencidos();
+    await this.exigirUsuarioAtivoForaTransacao(idUsuario);
+    const resultado = await this.banco.consultar<{ quantidade: string }>(
+      "SELECT COUNT(*)::text AS quantidade FROM public.anuncios WHERE id_usuario=$1 AND status='ATIVO' AND expira_em > CURRENT_TIMESTAMP",
+      [idUsuario]
+    );
+    return { anunciosAtivos: Number(resultado.rows[0]?.quantidade ?? 0) };
+  }
+
   async listarDoUsuario(idUsuario: string, status?: string, paginaTexto?: string, limiteTexto?: string) {
     await this.encerrarVencidos();
     if (status && !STATUS.includes(status as typeof STATUS[number])) throw new BadRequestException("Situação de anúncio inválida.");
@@ -291,6 +301,9 @@ export class AnunciosServico {
     if (dados.preco && Number(dados.preco) > 99999999.99) throw new BadRequestException("O valor informado excede o limite permitido.");
 
     const detalhes = this.validarDetalhes(especificacao, dados.detalhes ?? {});
+    if (dados.tipoAnuncio === "sale" && typeof detalhes.condicaoProduto !== "string") {
+      throw new BadRequestException("Selecione a condição do produto.");
+    }
     const redes = (dados.redesSociais ?? []).map((rede) => ({ plataforma: rede.plataforma, endereco: rede.endereco.trim() }));
     if (redes.some((rede) => !rede.endereco)) throw new BadRequestException("Informe o endereço de cada rede social adicionada.");
     if (new Set(redes.map((rede) => rede.plataforma)).size !== redes.length) throw new BadRequestException("Cada plataforma pode ser adicionada apenas uma vez.");
@@ -407,7 +420,7 @@ export class AnunciosServico {
 
   private async obterDoUsuarioComConexao(conexao: PoolClient, idUsuario: string, idAnuncio: string) {
     const principal = await conexao.query<RegistroAnuncio>(
-      'SELECT a.id_anuncio::text AS id, a.tipo_anuncio AS "tipoAnuncio", a.abrangencia, a.id_cidade::text AS "idCidade", c.nome_cidade AS cidade, a.categoria, a.titulo, a.descricao, a.preco_modo AS "precoModo", a.preco::text, a.imagem_url AS "imagemUrl", a.status, a.criado_em AS "criadoEm", a.atualizado_em AS "atualizadoEm", a.publicado_em AS "publicadoEm", a.expira_em AS "expiraEm", a.prazo_vigencia_dias AS "prazoVigenciaDias", a.renovado_para_id::text AS "renovadoParaId" FROM public.anuncios a LEFT JOIN public.cidades c ON c.id_cidade=a.id_cidade WHERE a.id_anuncio=$1 AND a.id_usuario=$2',
+      'SELECT a.id_anuncio::text AS id, a.tipo_anuncio AS "tipoAnuncio", a.abrangencia, a.id_cidade::text AS "idCidade", c.codigo_ibge AS "codigoIbgeCidade", c.sigla_uf AS "siglaUf", c.nome_cidade AS cidade, a.categoria, a.titulo, a.descricao, a.preco_modo AS "precoModo", a.preco::text, a.imagem_url AS "imagemUrl", a.status, a.aceite_responsabilidade_contato AS "aceiteResponsabilidadeContato", a.aceite_condicoes_venda AS "aceiteCondicoesVenda", a.criado_em AS "criadoEm", a.atualizado_em AS "atualizadoEm", a.publicado_em AS "publicadoEm", a.expira_em AS "expiraEm", a.prazo_vigencia_dias AS "prazoVigenciaDias", a.renovado_para_id::text AS "renovadoParaId" FROM public.anuncios a LEFT JOIN public.cidades c ON c.id_cidade=a.id_cidade WHERE a.id_anuncio=$1 AND a.id_usuario=$2',
       [idAnuncio, idUsuario]
     );
     const anuncio = principal.rows[0];

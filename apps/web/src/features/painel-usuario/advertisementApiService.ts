@@ -1,3 +1,5 @@
+import { fetchAutenticado } from "../../shared/authenticatedFetch";
+
 export type StatusAnuncio = "RASCUNHO" | "ATIVO" | "ENCERRADO" | "CANCELADO";
 export type TipoAnuncioApi = "service" | "sale" | "community";
 export type AbrangenciaAnuncio = "Brasil" | "Cidade";
@@ -59,7 +61,7 @@ async function obterJson<T>(resposta: Response, mensagemPadrao: string): Promise
 }
 
 async function enviar<T>(token: string, rota: string, metodo: string, mensagem: string, dados?: unknown): Promise<T> {
-  const resposta = await fetch(rota, {
+  const resposta = await fetchAutenticado(rota, {
     method: metodo,
     headers: { Authorization: "Bearer " + token, ...(dados ? { "Content-Type": "application/json" } : {}) },
     body: dados ? JSON.stringify(dados) : undefined
@@ -72,12 +74,18 @@ export function criarRascunhoAnuncio(token: string, dados: DadosAnuncioApi): Pro
 }
 
 export function listarMeusAnuncios(token: string, signal?: AbortSignal): Promise<{ anuncios: AnuncioApi[]; total: number; pagina: number; limite: number }> {
-  return fetch("/api/anuncios/minhas", { headers: { Authorization: "Bearer " + token }, signal })
+  return fetchAutenticado("/api/anuncios/minhas", { headers: { Authorization: "Bearer " + token }, signal })
     .then((resposta) => obterJson(resposta, "Não foi possível carregar seus anúncios."));
 }
 
+export function contarMeusAnunciosAtivos(token: string, signal?: AbortSignal): Promise<number> {
+  return fetchAutenticado("/api/anuncios/minhas/quantidade-ativos", { headers: { Authorization: "Bearer " + token }, signal })
+    .then((resposta) => obterJson<{ anunciosAtivos: number }>(resposta, "Não foi possível carregar a quantidade de anúncios ativos."))
+    .then((resumo) => resumo.anunciosAtivos);
+}
+
 export function obterMeuAnuncio(token: string, id: string, signal?: AbortSignal): Promise<AnuncioApi> {
-  return fetch("/api/anuncios/" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + token }, signal })
+  return fetchAutenticado("/api/anuncios/" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + token }, signal })
     .then((resposta) => obterJson(resposta, "Não foi possível carregar este anúncio."));
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router";
 import { Homepage } from "../features/inicio/homepage";
 import { CadastroUsuario } from "../features/cadastro-usuario/userRegistration";
@@ -7,6 +7,7 @@ import type { UsuarioAutenticado } from "../features/autenticacao/userLoginServi
 import { PainelUsuario } from "../features/painel-usuario/userDashboard";
 import { AdminDashboard } from "../features/administracao/adminDashboard";
 import { obterPerfilUsuario } from "../features/perfil-usuario/userProfileService";
+import { EVENTO_SESSAO_INVALIDA } from "../shared/authenticatedFetch";
 
 const CHAVE_SESSAO = "musik-sessao-autenticada";
 
@@ -61,6 +62,18 @@ export function Aplicacao() {
   const [codigoAvatar, definirCodigoAvatar] = useState("onda-sonora");
   const [popupClavesInicialAberto, definirPopupClavesInicialAberto] = useState(true);
 
+  const aoSair = useCallback(() => {
+    salvarSessao(null);
+    definirUsuarioAutenticado(null);
+    definirCodigoAvatar("onda-sonora");
+    navegar("/", { replace: true, state: null });
+  }, [navegar]);
+
+  useEffect(() => {
+    window.addEventListener(EVENTO_SESSAO_INVALIDA, aoSair);
+    return () => window.removeEventListener(EVENTO_SESSAO_INVALIDA, aoSair);
+  }, [aoSair]);
+
   useEffect(() => {
     if (!usuarioAutenticado || usuarioAutenticado.administrador) {
       definirCodigoAvatar("onda-sonora");
@@ -74,11 +87,6 @@ export function Aplicacao() {
     return () => { ativo = false; };
   }, [usuarioAutenticado?.idUsuario, usuarioAutenticado?.token, usuarioAutenticado?.administrador]);
 
-  const aoSair = () => {
-    salvarSessao(null);
-    definirUsuarioAutenticado(null);
-    navegar("/", { replace: true });
-  };
 
   const aoConcluirDesativacao = () => {
     salvarSessao(null);

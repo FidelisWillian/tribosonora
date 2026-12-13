@@ -1,3 +1,5 @@
+import { fetchAutenticado } from "../../shared/authenticatedFetch";
+
 export type EstadoPerfil = { siglaUf: string; nomeUf: string };
 export type CidadePerfil = { codigoIbge: string; nomeCidade: string };
 export type ResultadoValidacaoCidadePerfil = CidadePerfil & { jaExistia: boolean };
@@ -28,13 +30,13 @@ async function mensagemErro(resposta: Response): Promise<string> {
 }
 
 export async function obterPerfilUsuario(idUsuario: string, token: string): Promise<DadosPerfilUsuario> {
-  const resposta = await fetch(`/api/usuarios/${idUsuario}/perfil`, { headers: { Authorization: `Bearer ${token}` } });
+  const resposta = await fetchAutenticado(`/api/usuarios/${idUsuario}/perfil`, { headers: { Authorization: `Bearer ${token}` } });
   if (!resposta.ok) throw new Error(await mensagemErro(resposta));
   return resposta.json() as Promise<DadosPerfilUsuario>;
 }
 
 export async function salvarPerfilUsuario(idUsuario: string, token: string, dados: DadosSalvarPerfil): Promise<DadosPerfilUsuario> {
-  const resposta = await fetch(`/api/usuarios/${idUsuario}/perfil`, {
+  const resposta = await fetchAutenticado(`/api/usuarios/${idUsuario}/perfil`, {
     method: "PUT",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify(dados)
@@ -49,7 +51,7 @@ export async function salvarPerfilUsuario(idUsuario: string, token: string, dado
 }
 
 export async function validarCidadePerfil(idUsuario: string, token: string, siglaUf: string, nomeCidade: string): Promise<ResultadoValidacaoCidadePerfil> {
-  const resposta = await fetch(`/api/usuarios/${idUsuario}/perfil/cidades/validar`, {
+  const resposta = await fetchAutenticado(`/api/usuarios/${idUsuario}/perfil/cidades/validar`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: JSON.stringify({ siglaUf, nomeCidade })
@@ -59,7 +61,7 @@ export async function validarCidadePerfil(idUsuario: string, token: string, sigl
 }
 
 export async function desativarContaUsuario(idUsuario: string, token: string): Promise<void> {
-  const resposta = await fetch(`/api/usuarios/${idUsuario}/perfil/desativar`, {
+  const resposta = await fetchAutenticado(`/api/usuarios/${idUsuario}/perfil/desativar`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` }
   });

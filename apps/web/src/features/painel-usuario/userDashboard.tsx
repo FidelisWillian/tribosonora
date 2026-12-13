@@ -7,6 +7,7 @@ import { EventosUsuario } from "./userEvents";
 import { ConfiguracoesUsuario, ConvidarUsuario, FavoritosUsuario, MaisAplaudidosUsuario, MensagensUsuario, MeusFasUsuario, RepertorioUsuario, SouFaUsuario } from "./userDashboardModules";
 import type { DadosPerfilUsuario } from "../perfil-usuario/userProfileService";
 import { formatarClaves, obterSaldoClaves } from "./referralApiService";
+import { contarMeusAnunciosAtivos } from "./advertisementApiService";
 import { Botao, CabecalhoMusik, MenuPainelMobile } from "../../shared/design-system";
 import "./userDashboard.css";
 
@@ -54,7 +55,7 @@ const navegacao: { nome: string; icone: IconePainel; chave: string }[] = [
 
 const metricas: { nome: string; valor: string; icone: "claves" | "tabela" | "calendario" | "taca" | "carta" | "fas" | "aplauso" | "repertorio" }[] = [
   { nome: "Claves disponíveis", valor: "—", icone: "claves" },
-  { nome: "Anúncios ativos", valor: "3", icone: "tabela" },
+  { nome: "Anúncios ativos", valor: "—", icone: "tabela" },
   { nome: "Rolê da cidade", valor: "3", icone: "calendario" },
   { nome: "Mais Aplaudidos", valor: "1", icone: "taca" },
   { nome: "Mensagens não lidas", valor: "2", icone: "carta" },
@@ -103,6 +104,7 @@ const destaquesClaves = [
 export function PainelUsuario({ usuario, telaInicial = "painel", criarAnuncioAberto, anuncioId, abaAnunciosInicial, aoEditarAnuncio, aoAbrirCriacaoAnuncio, aoFecharCriacaoAnuncio, aoSalvarCriacaoAnuncio, aoAbrirTela, aoSair, aoVoltarHome, aoAtualizarPerfil, aoDesativarConta }: PropriedadesPainel) {
   const [usuarioAtual, definirUsuarioAtual] = useState(usuario);
   const [saldoClaves, definirSaldoClaves] = useState("—");
+  const [anunciosAtivos, definirAnunciosAtivos] = useState("—");
   const telaAtual = telaInicial;
   const primeiroNome = usuarioAtual.nomeCompleto.trim().split(/\s+/)[0] || usuarioAtual.nomeUsuario;
   const [menuMobileAberto, definirMenuMobileAberto] = useState(false);
@@ -113,6 +115,16 @@ export function PainelUsuario({ usuario, telaInicial = "painel", criarAnuncioAbe
       .then((saldo) => definirSaldoClaves(formatarClaves(saldo)))
       .catch((erro: Error) => {
         if (erro.name !== "AbortError") definirSaldoClaves("—");
+      });
+    return () => controle.abort();
+  }, [usuarioAtual.token]);
+
+  useEffect(() => {
+    const controle = new AbortController();
+    contarMeusAnunciosAtivos(usuarioAtual.token, controle.signal)
+      .then((quantidade) => definirAnunciosAtivos(String(quantidade)))
+      .catch((erro: Error) => {
+        if (erro.name !== "AbortError") definirAnunciosAtivos("0");
       });
     return () => controle.abort();
   }, [usuarioAtual.token]);
@@ -177,7 +189,7 @@ export function PainelUsuario({ usuario, telaInicial = "painel", criarAnuncioAbe
             </div>
 
             <div className="painel-metricas" aria-label="Resumo da conta">
-              {metricas.map((metrica) => <div className="painel-metrica" key={metrica.nome}><span className="painel-metrica-icone"><IconeMetrica icone={metrica.icone}/></span><span className="painel-metrica-texto"><span>{metrica.nome}</span><strong>{metrica.icone === "claves" ? saldoClaves : metrica.valor}</strong></span></div>)}
+              {metricas.map((metrica) => <div className="painel-metrica" key={metrica.nome}><span className="painel-metrica-icone"><IconeMetrica icone={metrica.icone}/></span><span className="painel-metrica-texto"><span>{metrica.nome}</span><strong>{metrica.icone === "claves" ? saldoClaves : metrica.nome === "Anúncios ativos" ? anunciosAtivos : metrica.valor}</strong></span></div>)}
             </div>
 
             <section className="painel-guias" aria-label="Guias da Tribo Sonora">
