@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router";
 import { Homepage } from "../features/inicio/homepage";
+import { CategoriaNacional } from "../features/inicio/categoriaNacional";
+import { CategoriasPorCidade } from "../features/inicio/categoriasPorCidade";
+import { categoriasNacionais } from "../features/inicio/categoriasNacionais";
 import { CadastroUsuario } from "../features/cadastro-usuario/userRegistration";
 import { LoginUsuario } from "../features/autenticacao/userLogin";
 import type { UsuarioAutenticado } from "../features/autenticacao/userLoginService";
@@ -147,6 +150,8 @@ export function Aplicacao() {
   return (
     <Routes>
       <Route path="/" element={paginaInicial} />
+      {categoriasNacionais.map((categoria) => <Route key={categoria.rota} path={categoria.rota} element={<CategoriaNacional key={categoria.rota} {...categoria} />} />)}
+      <Route path="/cidade/:categoria" element={<CategoriasPorCidade />} />
       <Route path="/entrar" element={usuarioAutenticado ? <Navigate to={usuarioAutenticado.administrador ? "/admin" : "/painel"} replace /> : <>{paginaInicial}<LoginUsuario aoFechar={() => navegar("/")} aoCriarConta={() => navegar("/cadastro")} aoAutenticar={aoAutenticar} /></>} />
       <Route path="/cadastro" element={usuarioAutenticado ? <Navigate to={usuarioAutenticado.administrador ? "/admin" : "/painel"} replace /> : <>{paginaInicial}<CadastroUsuario aoFechar={() => navegar("/")} aoEntrar={() => navegar("/entrar")} /></>} />
       <Route path="/painel" element={paginaPainel("painel")} />

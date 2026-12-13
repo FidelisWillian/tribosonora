@@ -1,0 +1,62 @@
+.categoria-nacional-pagina { min-height:100vh; color:var(--musik-ink); background:#fff; }
+.categoria-nacional-pagina .cabecalho-musik .ui-botao { text-decoration:none; }
+.categoria-nacional-conteudo { width:min(100%,1440px); margin-inline:auto; padding:30px 4% 64px; }
+.categoria-nacional-voltar { display:inline-block; margin-bottom:16px; color:var(--musik-link); font-size:14px; font-weight:650; text-decoration:none; }
+.categoria-nacional-voltar:hover { text-decoration:underline; }
+.categoria-nacional-cabecalho { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:22px; }
+.categoria-nacional-cabecalho h1,.categoria-nacional-destaque h2 { margin:0 0 8px; font-size:32px; line-height:1.1; letter-spacing:-1px; font-weight:800; }
+.categoria-nacional-cabecalho p,.categoria-nacional-destaque p { margin:0; color:var(--musik-muted); font-size:16px; line-height:1.5; }
+.categoria-nacional-contagem { flex:none; color:var(--musik-muted); font-size:14px; }
+.categoria-nacional-aviso { margin-top:8px; }
+.categoria-nacional-aviso summary { width:max-content; max-width:100%; color:var(--musik-link); font-size:14px; font-weight:650; cursor:pointer; list-style:none; }
+.categoria-nacional-aviso summary::-webkit-details-marker { display:none; }
+.categoria-nacional-aviso p { max-width:760px; margin-top:8px; }
+.categoria-nacional-destaque { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); min-height:clamp(300px,30vw,380px); overflow:hidden; border-radius:19px; background:linear-gradient(135deg,var(--musik-panel-start),var(--musik-panel-middle) 65%,#f9f9ff); }
+.categoria-nacional-destaque > img { width:100%; height:100%; min-height:0; contain:size; object-fit:cover; background:var(--musik-lavender); }
+.categoria-nacional-destaque-texto { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; min-width:0; padding:22px clamp(18px,3vw,36px); }
+.categoria-nacional-destaque-acoes { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:22px; }
+.categoria-nacional-destaque-acoes .home-redes { gap:6px; }
+.categoria-nacional-destaque-acoes .home-redes button { display:grid; place-items:center; width:32px; height:36px; padding:0; border:0; border-radius:8px; background:transparent; color:#596174; }
+.categoria-nacional-destaque-acoes .home-redes button:hover { background:var(--musik-lavender); color:var(--musik-link); }
+.categoria-nacional-destaque-acoes .home-redes svg { width:28px; height:28px; }
+.categoria-nacional-filtros { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.3fr) auto; align-items:end; gap:12px; margin-top:16px; padding-bottom:20px; border-bottom:1px solid var(--musik-line); }
+.categoria-nacional-filtros-flexiveis { grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); }
+.categoria-nacional-filtros label { display:grid; gap:6px; min-width:0; color:var(--musik-muted); font-size:14px; }
+.categoria-nacional-filtros .ui-controle,.categoria-nacional-filtros .ui-botao { min-height:46px; }
+.categoria-nacional-item { display:grid; grid-template-columns:210px minmax(0,1fr); align-items:center; gap:24px; padding:20px 0; border-bottom:1px solid var(--musik-line); }
+.categoria-nacional-item > img { width:100%; height:142px; border-radius:12px; object-fit:cover; background:var(--musik-lavender); }
+.categoria-nacional-item h2 { margin:0 0 6px; font-size:22px; letter-spacing:-.35px; line-height:1.25; }
+.categoria-nacional-item p { margin:8px 0; color:var(--musik-muted); line-height:1.5; }
+.categoria-nacional-item p strong { color:var(--musik-ink); }
+.categoria-nacional-metadados,.categoria-nacional-item-rodape,.categoria-nacional-tags,.categoria-nacional-item-acoes { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.categoria-nacional-metadados { color:var(--musik-muted); font-size:14px; }
+.categoria-nacional-item-rodape { justify-content:space-between; }
+.categoria-nacional-tags { gap:8px; }
+.categoria-nacional-tags span { padding:5px 10px; border-radius:999px; color:var(--musik-active); background:var(--musik-lavender); font-size:13px; }
+.categoria-nacional-tags .ui-botao { min-height:36px; padding:4px 0; }
+.categoria-nacional-item-acoes { gap:6px; }
+.categoria-nacional-item-acoes > button,.categoria-nacional-menu > summary,.categoria-nacional-menu > button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:7px 10px; border:1px solid var(--musik-line); border-radius:10px; color:var(--musik-link); background:#fff; font-size:14px; }
+.categoria-nacional-item-acoes > button:hover,.categoria-nacional-item-acoes > button[aria-pressed="true"],.categoria-nacional-menu > summary:hover { background:var(--musik-lavender); }
+.categoria-nacional-item-acoes svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.categoria-nacional-menu { position:relative; }
+.categoria-nacional-menu > summary { cursor:pointer; list-style:none; }
+.categoria-nacional-menu > summary::-webkit-details-marker { display:none; }
+.categoria-nacional-menu > button { position:absolute; right:0; bottom:calc(100% + 4px); z-index:1; color:#b42318; box-shadow:0 8px 22px rgba(16,21,46,.12); }
+.categoria-nacional-vazio { padding:24px 0; color:var(--musik-muted); text-align:center; }
+
+@media (max-width:930px) {
+  .categoria-nacional-destaque { grid-template-columns:1fr; min-height:0; }
+  .categoria-nacional-destaque > img { height:clamp(170px,40vw,300px); }
+  .categoria-nacional-filtros { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:600px) {
+  .categoria-nacional-conteudo { padding-top:22px; }
+  .categoria-nacional-cabecalho { align-items:flex-start; flex-direction:column; gap:10px; }
+  .categoria-nacional-cabecalho h1,.categoria-nacional-destaque h2 { font-size:28px; }
+  .categoria-nacional-item { grid-template-columns:1fr; gap:12px; }
+  .categoria-nacional-item > img { height:190px; }
+  .categoria-nacional-item h2 { font-size:20px; }
+}
+@media (max-width:380px) {
+  .categoria-nacional-filtros { grid-template-columns:1fr; }
+}
