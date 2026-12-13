@@ -1,14 +1,9 @@
-.anuncio-modal-fundo{position:fixed;z-index:1001;inset:0;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:28px 16px;background:rgba(16,21,46,.48)}
 .anuncio-modal{width:min(100%,820px);min-width:0;margin-inline:auto;box-sizing:border-box;padding:30px;border-radius:20px;background:#fff;box-shadow:0 24px 80px rgba(16,21,46,.22);color:var(--musik-ink)}
-.anuncio-modal-cabecalho{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--musik-line)}
-.anuncio-modal-cabecalho h1{margin:0 0 4px;font-size:28px;line-height:1.2;letter-spacing:-.7px}
-.anuncio-modal-cabecalho p{margin:0;color:#69748f;font-size:16px}
-.anuncio-modal-fechar{width:40px;height:40px;flex:0 0 40px;border:1px solid #e1e4ef;border-radius:50%;background:#fff;color:#707991;font-size:22px;cursor:pointer}
 .anuncio-modal-campos{display:grid;gap:19px}
 .anuncio-campo{min-width:0;display:grid;gap:8px;color:var(--musik-ink);font-size:16px;font-weight:650}
 .anuncio-campo>span,.anuncio-fieldset legend{line-height:1.35}
 .anuncio-campo>input,.anuncio-campo>select,.anuncio-campo>textarea,.anuncio-preco-input input,.anuncio-adicionar-rede input,.anuncio-adicionar-rede select{width:100%;min-width:0;min-height:50px;box-sizing:border-box;padding:13px 14px;border:1px solid #dcdfea;border-radius:12px;background:#fff;color:var(--musik-ink);font:inherit;font-size:16px;font-weight:400}
-.anuncio-modal select:disabled{background:#f3f4f8;color:#626c84}
+.anuncio-modal select:disabled{background-color:#f3f4f8;color:#626c84}
 .anuncio-campo>textarea{min-height:118px;resize:vertical;line-height:1.5}
 .anuncio-campo input:focus,.anuncio-campo select:focus,.anuncio-campo textarea:focus,.anuncio-multisselecao summary:focus-visible,.anuncio-localizacao input:focus,.anuncio-localizacao select:focus{border-color:#7650ff;outline:2px solid rgba(118,80,255,.16)}
 .anuncio-campo>small{color:#6d7894;font-size:14px;font-weight:400;line-height:1.4}
@@ -23,7 +18,6 @@
 .anuncio-multisselecao{position:relative;min-width:0;font-size:16px;font-weight:400}
 .anuncio-multisselecao summary{min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border:1px solid #d9ddec;border-radius:12px;background:#fff;color:#20263d;cursor:pointer;list-style:none;font-size:16px;font-weight:400}
 .anuncio-multisselecao summary::-webkit-details-marker{display:none}
-.anuncio-multisselecao summary span{flex:0 0 auto;color:#6f7b97}
 .anuncio-multisselecao-opcoes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:7px;padding:12px;border:1px solid #e1e4ef;border-radius:12px;background:#fff;box-shadow:0 12px 26px rgba(24,31,56,.1)}
 .anuncio-multisselecao-opcoes label,.anuncio-opcoes-radio label{min-width:0;display:flex;align-items:center;gap:8px;color:#30374e;font-size:14px;font-weight:400;line-height:1.4;cursor:pointer}
 .anuncio-multisselecao-opcoes input,.anuncio-opcoes-radio input,.anuncio-responsabilidade input{width:17px;height:17px;flex:0 0 17px;accent-color:#7044ff}
@@ -57,18 +51,10 @@
 .anuncio-previa article h2{margin:0 0 5px;font-size:17px}
 .anuncio-previa article p{margin:4px 0;color:#69748f;font-size:13px;line-height:1.45}
 .anuncio-form-aviso{margin:12px 0 0;color:#b42318;font-size:14px;line-height:1.5}
-.anuncio-modal-acoes{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--musik-line)}
-.anuncio-modal-acoes .ui-botao{min-height:46px;padding:12px 20px;border-radius:28px;font-size:16px}
 @media(max-width:640px){
- .anuncio-modal-fundo{padding:16px 12px 24px}
  .anuncio-modal{width:100%;padding:18px 17px}
- .anuncio-modal-cabecalho{margin-bottom:18px;padding-bottom:14px}
- .anuncio-modal-cabecalho h1{font-size:24px}
- .anuncio-modal-cabecalho p{font-size:14px}
  .anuncio-modal-campos{gap:15px}
  .anuncio-multisselecao-opcoes,.anuncio-adicionar-rede,.anuncio-grade-endereco{grid-template-columns:minmax(0,1fr)}
  .anuncio-grade-endereco .anuncio-campo:last-child{grid-column:auto}
  .anuncio-previa article{grid-template-columns:82px minmax(0,1fr);gap:10px}
- .anuncio-modal-acoes{flex-direction:column-reverse}
- .anuncio-modal-acoes .ui-botao{width:100%}
 }

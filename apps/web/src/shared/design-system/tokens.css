@@ -11,6 +11,7 @@
   --musik-icon: #7047f5;
   --musik-focus: #7650ff;
   --musik-control-text: #20263d;
+  --musik-seta-seletor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%2320263d' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --musik-line: #e8eaf2;
   --musik-field-line: #edf0f7;
   --musik-input-line: #dfe2ed;

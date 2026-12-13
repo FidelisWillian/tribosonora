@@ -1,0 +1,27 @@
+.inscricao-musica-modal { width:min(100%,820px); margin-inline:auto; padding:30px; border-radius:20px; background:#fff; box-shadow:0 24px 80px rgba(16,21,46,.22); }
+.inscricao-musica-formulario { display:grid; gap:19px; }
+.inscricao-musica-formulario label,.inscricao-musica-secao { display:grid; min-width:0; gap:8px; }
+.inscricao-musica-formulario label { color:var(--musik-ink); font-size:16px; font-weight:650; }
+.inscricao-musica-formulario :is(input:not([type=checkbox],[type=file]),select,textarea),.inscricao-musica-estilos > summary { width:100%; min-width:0; min-height:50px; padding:13px 14px; border:1px solid #dcdfea; border-radius:12px; background:#fff; color:var(--musik-ink); font:inherit; font-weight:400; }
+.inscricao-musica-formulario :is(input,select,textarea):focus { border-color:#7044ff; outline:2px solid rgba(112,68,255,.14); }
+.inscricao-musica-formulario textarea { min-height:118px; resize:vertical; }
+.inscricao-musica-formulario small { color:var(--musik-muted); font-size:14px; line-height:1.45; font-weight:400; }
+.inscricao-musica-estilos > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer; list-style:none; }
+.inscricao-musica-estilos > summary::-webkit-details-marker { display:none; }
+.inscricao-musica-opcoes,.inscricao-musica-botoes { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; }
+.inscricao-musica-opcoes { padding-top:10px; }
+.inscricao-musica-opcoes label,.inscricao-musica-confirmacoes label { display:flex; align-items:baseline; gap:8px; font-weight:400; }
+.inscricao-musica-formulario input[type=checkbox] { flex:none; accent-color:var(--musik-violet); }
+.inscricao-musica-foto,.inscricao-musica-confirmacoes { display:grid; min-width:0; gap:10px; margin:0; padding:14px; border:1px solid var(--musik-line); border-radius:12px; background:#f8f7ff; }
+.inscricao-musica-foto { border-style:dashed; }
+.inscricao-musica-foto svg { width:40px; height:40px; fill:none; stroke:var(--musik-icon); stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.inscricao-musica-foto strong,.inscricao-musica-canal span { overflow-wrap:anywhere; }
+.inscricao-musica-secao > .ui-botao { justify-self:start; }
+.inscricao-musica-canal { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.inscricao-musica-confirmacoes legend { padding-inline:4px; font-weight:650; }
+.inscricao-musica-confirmacoes ol { margin:4px 0 0; padding-inline-start:22px; }
+.inscricao-musica-aviso { margin:0; color:#b42318; }
+.inscricao-musica-formulario > .ui-formulario-modal-acoes { margin-top:0; }
+@media (max-width:640px) {
+  .inscricao-musica-modal { padding:18px 17px; }
+}

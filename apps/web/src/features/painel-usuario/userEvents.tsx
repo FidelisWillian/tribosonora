@@ -1,16 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Botao } from "../../shared/design-system";
+import { FormularioEvento, type DadosEventoFormulario } from "./eventForm";
 import "./userEvents.css";
 
 type EstadoEvento = "Ativos" | "Encerrados" | "Cancelados" | "Rascunhos";
-type EventoDemonstrativo = {
+type EventoDemonstrativo = DadosEventoFormulario & {
   id: number;
-  titulo: string;
-  local: string;
-  cidade: string;
-  uf: string;
-  inicio: string;
-  termino: string;
   diasAteEvento?: number;
   estado: EstadoEvento;
 };
@@ -24,14 +19,12 @@ const eventosIniciais: EventoDemonstrativo[] = [
 ];
 
 const abasEventos: EstadoEvento[] = ["Ativos", "Encerrados", "Cancelados", "Rascunhos"];
-const formularioVazio = { titulo: "", local: "", cidade: "", uf: "", inicio: "", termino: "" };
 
 export function EventosUsuario() {
   const [eventos, definirEventos] = useState(eventosIniciais);
   const [abaAtual, definirAbaAtual] = useState<EstadoEvento>("Ativos");
   const [menuAberto, definirMenuAberto] = useState<number | null>(null);
   const [eventoEditando, definirEventoEditando] = useState<number | "novo" | null>(null);
-  const [formulario, definirFormulario] = useState(formularioVazio);
   const [aviso, definirAviso] = useState("");
   const quantidade = (estado: EstadoEvento) => eventos.filter((evento) => evento.estado === estado).length;
   const eventosVisiveis = eventos.filter((evento) => evento.estado === abaAtual);
@@ -47,13 +40,10 @@ export function EventosUsuario() {
 
   function abrirEditor(evento?: EventoDemonstrativo) {
     definirMenuAberto(null);
-    definirFormulario(evento ? { titulo: evento.titulo, local: evento.local, cidade: evento.cidade, uf: evento.uf, inicio: evento.inicio, termino: evento.termino } : formularioVazio);
     definirEventoEditando(evento?.id ?? "novo");
   }
 
-  function salvarEvento(eventoFormulario: FormEvent<HTMLFormElement>) {
-    eventoFormulario.preventDefault();
-    const dados = { ...formulario, titulo: formulario.titulo.trim(), local: formulario.local.trim(), cidade: formulario.cidade.trim(), uf: formulario.uf.trim().toUpperCase() };
+  function salvarEvento(dados: DadosEventoFormulario) {
     if (eventoEditando === "novo") {
       const novoEvento: EventoDemonstrativo = { ...dados, id: Date.now(), estado: "Rascunhos" };
       definirEventos((atuais) => [...atuais, novoEvento]);
@@ -70,7 +60,7 @@ export function EventosUsuario() {
     definirEventos((atuais) => atuais.map((item) => item.id === evento.id ? { ...item, estado } : item));
     definirMenuAberto(null);
     definirAbaAtual(estado);
-    definirAviso(`Evento movido para ${estado.toLocaleLowerCase("pt-BR")} nesta demonstração local.`);
+    definirAviso(estado === "Cancelados" ? "" : `Evento movido para ${estado.toLocaleLowerCase("pt-BR")} nesta demonstração local.`);
   }
 
   return <section className="painel-pagina eventos-pagina" aria-labelledby="eventos-titulo">
@@ -93,35 +83,30 @@ export function EventosUsuario() {
         {eventosVisiveis.length ? eventosVisiveis.map((evento) => <article className="eventos-item" key={evento.id}>
           <div className="eventos-item-info"><strong className="eventos-item-titulo">{evento.titulo}</strong><span className="eventos-item-local">{evento.local} · {evento.cidade} - {evento.uf}</span><span className="eventos-item-horario">Início: {evento.inicio} · Fim: {evento.termino}</span></div>
           <div className="eventos-item-situacao">{evento.estado === "Ativos" ? <>Acontece em<strong>{evento.diasAteEvento} dias</strong></> : <>Situação<strong className={evento.estado === "Cancelados" ? "cancelado" : evento.estado === "Encerrados" ? "encerrado" : "rascunho"}>{evento.estado === "Rascunhos" ? "Rascunho" : evento.estado === "Encerrados" ? "Encerrado" : "Cancelado"}</strong></>}</div>
-          <div className="eventos-item-acoes">
+          {evento.estado !== "Cancelados" && <div className={`eventos-item-acoes${evento.estado === "Rascunhos" ? " ui-painel-acoes-rascunho" : ""}`}>
             <button type="button" className="eventos-editar" onClick={() => abrirEditor(evento)}>{evento.estado === "Encerrados" ? "Ver evento" : "Editar"}</button>
-            <div className="eventos-mais-wrap">
+            {evento.estado === "Rascunhos" ? <button type="button" className="eventos-publicar" onClick={() => alterarEstado(evento, "Ativos")}>Publicar</button> : <div className="eventos-mais-wrap">
               <button type="button" className="eventos-mais" aria-label={`Mais opções para ${evento.titulo}`} aria-haspopup="menu" aria-expanded={menuAberto === evento.id} onClick={() => definirMenuAberto(menuAberto === evento.id ? null : evento.id)}>•••</button>
               {menuAberto === evento.id && <div className="eventos-menu" role="menu">
-                <button type="button" role="menuitem" onClick={() => abrirEditor(evento)}>Editar evento</button>
                 {evento.estado === "Ativos" && <button type="button" role="menuitem" className="perigo" onClick={() => alterarEstado(evento, "Cancelados")}>Cancelar evento</button>}
                 {evento.estado === "Encerrados" && <button type="button" role="menuitem" onClick={() => alterarEstado(evento, "Ativos")}>Reativar evento</button>}
-                {evento.estado === "Rascunhos" && <button type="button" role="menuitem" onClick={() => alterarEstado(evento, "Ativos")}>Publicar evento</button>}
               </div>}
-            </div>
-          </div>
+            </div>}
+          </div>}
         </article>) : <p className="eventos-vazio">{abaAtual === "Cancelados" ? "Você não tem eventos cancelados." : `Você ainda não tem eventos ${abaAtual.toLocaleLowerCase("pt-BR")}.`}</p>}
       </div>
     </section>
     <p className="eventos-feedback" role="status" aria-live="polite">{aviso}</p>
 
-    {eventoEditando !== null && <div className="eventos-modal-fundo" onMouseDown={(evento) => { if (evento.target === evento.currentTarget) definirEventoEditando(null); }}>
+    {eventoEditando !== null && <div className="ui-formulario-modal-fundo" data-bloqueia-rolagem onMouseDown={(evento) => { if (evento.target === evento.currentTarget) definirEventoEditando(null); }}>
       <section className="eventos-modal" role="dialog" aria-modal="true" aria-labelledby="eventos-modal-titulo">
-        <button type="button" className="eventos-modal-fechar" aria-label="Fechar" onClick={() => definirEventoEditando(null)}>×</button>
-        <h2 id="eventos-modal-titulo">{eventoEditando === "novo" ? "Cadastrar evento" : "Editar evento"}</h2>
-        <p>Os dados ficam nesta demonstração local e não são enviados ao servidor.</p>
-        <form onSubmit={salvarEvento}>
-          <label>Título do evento<input required maxLength={100} value={formulario.titulo} onChange={(evento) => definirFormulario({ ...formulario, titulo: evento.target.value })} /></label>
-          <label>Estabelecimento<input required maxLength={100} value={formulario.local} onChange={(evento) => definirFormulario({ ...formulario, local: evento.target.value })} /></label>
-          <div className="eventos-modal-linha"><label>Cidade<input required maxLength={80} value={formulario.cidade} onChange={(evento) => definirFormulario({ ...formulario, cidade: evento.target.value })} /></label><label>UF<input required maxLength={2} value={formulario.uf} onChange={(evento) => definirFormulario({ ...formulario, uf: evento.target.value })} /></label></div>
-          <div className="eventos-modal-linha"><label>Horário de início<input required type="time" value={formulario.inicio} onChange={(evento) => definirFormulario({ ...formulario, inicio: evento.target.value })} /></label><label>Horário de término<input required type="time" value={formulario.termino} onChange={(evento) => definirFormulario({ ...formulario, termino: evento.target.value })} /></label></div>
-          <div className="eventos-modal-acoes"><Botao variante="contorno" onClick={() => definirEventoEditando(null)}>Cancelar</Botao><Botao variante="primario" type="submit">Salvar</Botao></div>
-        </form>
+        <header className="ui-formulario-modal-cabecalho">
+          <div><h2 id="eventos-modal-titulo">{eventoEditando === "novo" ? "Cadastrar evento" : "Editar evento"}</h2><p>Tribo Sonora · Rolê da Cidade</p></div>
+          <button type="button" className="ui-formulario-modal-fechar" aria-label="Fechar formulário de evento" onClick={() => definirEventoEditando(null)} autoFocus>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+        <FormularioEvento inicial={eventos.find((evento) => evento.id === eventoEditando)} aoSalvar={salvarEvento} aoFechar={() => definirEventoEditando(null)} />
       </section>
     </div>}
   </section>;

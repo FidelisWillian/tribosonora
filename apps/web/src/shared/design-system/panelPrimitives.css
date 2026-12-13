@@ -213,3 +213,19 @@
   .ui-painel-menu-mobile-lista .painel-admin-sair { margin-top: 9px; border-bottom: 0; }
   body.ui-painel-mobile-menu-aberto { overflow: hidden; }
 }
+.painel-usuario .ui-painel-acoes-rascunho {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(88px, 1fr);
+  align-items: stretch;
+  gap: 10px;
+}
+.ui-painel-acoes-rascunho > button {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+@media (max-width: 420px) {
+  .painel-usuario .ui-painel-acoes-rascunho { grid-auto-columns: minmax(74px, 1fr); gap: 8px; }
+  .ui-painel-acoes-rascunho > button { min-width: 74px; min-height: 36px; padding: 7px 9px; font-size: 13px; }
+}

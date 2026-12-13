@@ -44,7 +44,7 @@ function MultiSelect({ placeholder, opcoes, selecionados, aoAlterar }: {
   aoAlterar: (valores: string[]) => void;
 }) {
   return <details className="anuncio-multisselecao">
-    <summary>{selecionados.length ? selecionados.join(", ") : placeholder}<span aria-hidden="true">⌄</span></summary>
+    <summary className="ui-formulario-modal-seletor">{selecionados.length ? selecionados.join(", ") : placeholder}</summary>
     <div className="anuncio-multisselecao-opcoes">{opcoes.map((item) => <label key={item}>
       <input type="checkbox" checked={selecionados.includes(item)} onChange={(evento) => aoAlterar(evento.target.checked ? [...selecionados, item] : selecionados.filter((valor) => valor !== item))} />
       <span>{item}</span>
@@ -304,11 +304,15 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
   const diasSemana = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo"];
 
   return (
-    <div className="anuncio-modal-fundo" data-bloqueia-rolagem onMouseDown={(evento) => { if (evento.target === evento.currentTarget) aoFechar(); }}>
+    <div className="ui-formulario-modal-fundo" data-bloqueia-rolagem onMouseDown={(evento) => { if (evento.target === evento.currentTarget) aoFechar(); }}>
     <section className="anuncio-modal" role="dialog" aria-modal="true" aria-labelledby="anuncio-modal-titulo">
-      <header className="anuncio-modal-cabecalho">
+      <header className="ui-formulario-modal-cabecalho">
         <div><h1 id="anuncio-modal-titulo">{anuncioId ? "Editar anúncio" : "Criar anúncio"}</h1><p>Tribo Sonora · Formulário de anúncio</p></div>
-        <button ref={fecharRef} className="anuncio-modal-fechar" type="button" aria-label="Fechar" onClick={aoFechar}>×</button>
+        <button ref={fecharRef} className="ui-formulario-modal-fechar" type="button" aria-label="Fechar formulário de anúncio" onClick={aoFechar}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
       </header>
 
       {anuncioId && carregandoAnuncio ? <p role="status">Carregando os dados do anúncio...</p> : <form onSubmit={enviar}>
@@ -467,7 +471,7 @@ export function CriarAnuncioModal({ token, anuncioId, aoFechar, aoSalvar }: Prop
         </div>
 
         {aviso && <p className="anuncio-form-aviso" role="alert">{aviso}</p>}
-        <footer className="anuncio-modal-acoes">
+        <footer className="ui-formulario-modal-acoes">
           <Botao variante="contorno" type="button" onClick={aoFechar} disabled={salvando || carregandoAnuncio}>Cancelar</Botao>
           <Botao variante="primario" type="submit" disabled={salvando || carregandoAnuncio}>{salvando ? "Salvando..." : anuncioId ? "Salvar alterações" : "Salvar rascunho"}</Botao>
         </footer>

@@ -109,7 +109,7 @@ export function ConvidarUsuario({ codigoConvite, token }: PropriedadesConvidar) 
     }
   }
 
-  return <section className="painel-pagina modulo-pagina" aria-label="Convidar">
+  return <section className="painel-pagina modulo-pagina painel-convidar" aria-label="Convidar">
     <CabecalhoModulo titulo="Convidar" descricao="Ajude a Tribo Sonora a crescer! Divulgue seu convite entre músicos, bandas e grupos nas redes sociais." />
     <details className="modulo-guia">
       <summary><span><strong>Saiba mais sobre como funciona</strong><small>Convide pessoas para a comunidade Tribo Sonora.</small></span><b aria-hidden="true">⌄</b></summary>
@@ -141,7 +141,7 @@ export function ConvidarUsuario({ codigoConvite, token }: PropriedadesConvidar) 
         </div>
       </CartaoModulo>
     </div>
-    <CartaoModulo titulo="Suas indicações" resumo="Acompanhe os cadastros feitos com seu código e as Claves recebidas.">
+    <CartaoModulo titulo="Suas indicações" resumo="Acompanhe os cadastros feitos com seu código e as Claves recebidas." classe="convite-indicacoes-cartao">
       {carregando && <p className="modulo-vazio">Carregando suas indicações…</p>}
       {!carregando && dados && <>
         <div className="convite-indicacoes-resumo">
